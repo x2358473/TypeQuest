@@ -113,7 +113,8 @@
   }
 
   /** 记录单局成绩（星级只升不降，WPM 历史追加） */
-  function recordResult(modeId, difficulty, stars, wpm, acc) {
+  function recordResult(modeId, difficulty, stars, wpm, acc, extra) {
+    extra = extra || {};
     var data = load();
     var m = data.modes[modeId];
     if (!m) return load();      // 未知模式，忽略
@@ -131,6 +132,14 @@
       if (data.stats.wpmHistory.length > 200) {
         data.stats.wpmHistory = data.stats.wpmHistory.slice(-200);
       }
+    }
+    // 练习统计累计（迭代 7 家长面板用）
+    data.stats.playSessions += 1;
+    if (typeof extra.totalKeys === 'number' && extra.totalKeys > 0) {
+      data.stats.totalKeystrokes += extra.totalKeys;
+    }
+    if (typeof extra.elapsedMs === 'number' && extra.elapsedMs > 0) {
+      data.stats.totalMinutes += extra.elapsedMs / 60000;
     }
     save(data);
     return data;

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/monster.css">
   <link rel="stylesheet" href="css/pet.css">
   <link rel="stylesheet" href="css/race.css">
+  <link rel="stylesheet" href="css/parent.css">
 </head>
 <body>
   <div id="app">
@@ -48,6 +49,10 @@
       <main class="menu-main">
         <div id="mode-grid" class="mode-grid">
           <!-- 模式卡片由 js/app.js 渲染 -->
+        </div>
+        <div class="menu-ach">
+          <h2 class="menu-ach-title">🏅 成就徽章</h2>
+          <div id="menu-ach-wall" class="ach-wall"></div>
         </div>
       </main>
 
@@ -360,8 +365,34 @@
       <div class="result-stage" id="result-stage"></div>
     </section>
 
+    <!-- ========== 场景：家长面板（迭代 7） ========== -->
+    <section id="scene-parent" class="scene scene-parent">
+      <div class="parent-wrap">
+        <header class="parent-header">
+          <button class="btn btn-ghost btn-back" id="btn-parent-back" type="button">← 返回菜单</button>
+          <div class="parent-title">
+            <h2>👨‍👩‍👧 家长面板</h2>
+            <p>练习统计与成长记录</p>
+          </div>
+        </header>
+        <div class="parent-body">
+          <div class="parent-stats" id="parent-stats"></div>
+          <div class="parent-section">
+            <h3>📈 WPM 速度趋势 <span class="parent-section-sub">（最近 12 局）</span></h3>
+            <div class="wpm-chart" id="parent-wpm-chart"></div>
+          </div>
+          <div class="parent-section">
+            <h3>🏅 成就徽章</h3>
+            <div class="ach-wall" id="parent-ach-wall"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== Toast 提示 ========== -->
     <div id="toast" class="toast" role="status"></div>
+    <!-- ========== 庆祝彩带层（迭代 7） ========== -->
+    <div id="confetti-layer"></div>
   </div>
 
   <script src="js/storage.js"></script>
@@ -369,6 +400,8 @@
   <script src="js/audio.js"></script>
   <script src="js/keyboard.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/confetti.js"></script>
   <script src="js/app.js"></script>
   <script src="js/practice.js"></script>
   <script src="js/result.js"></script>
@@ -376,5 +409,6 @@
   <script src="js/modes/monster.js"></script>
   <script src="js/modes/pet.js"></script>
   <script src="js/modes/race.js"></script>
+  <script src="js/parent.js"></script>
 </body>
 </html>

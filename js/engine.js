@@ -151,6 +151,7 @@
         wpm: Math.round(snap.wpm),
         accuracy: snap.accuracy,
         score: snap.score,
+        totalKeys: state.totalKeys,
         maxCombo: snap.maxCombo,
         elapsedMs: snap.elapsedMs,
         stars: starFor(snap.wpm, snap.accuracy, state.difficulty, !!completed)

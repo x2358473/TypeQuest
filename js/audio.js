@@ -93,6 +93,12 @@
     star: function () {
       tone(1319, 1568, 0.12, 'sine', 0.11);
     },
+    /** 成就解锁：闪亮上行琶音 */
+    achievement: function () {
+      tone(988, 988, 0.08, 'sine', 0.12);
+      tone(1319, 1319, 0.08, 'sine', 0.12, 0.08);
+      tone(1760, 1760, 0.18, 'sine', 0.14, 0.16);
+    },
     /** 模式切换/按钮：轻点击 */
     click: function () {
       tone(500, 700, 0.05, 'triangle', 0.07);

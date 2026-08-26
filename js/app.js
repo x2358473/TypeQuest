@@ -115,7 +115,16 @@
       });
 
       elModeGrid.appendChild(card);
-    });
+      });
+      renderAchievementsWall(save);
+    }
+
+  /* ============ 渲染：成就墙（迭代 7） ============ */
+  function renderAchievementsWall(save) {
+    var wall = document.getElementById('menu-ach-wall');
+    if (window.TQ.achievements && wall) {
+      window.TQ.achievements.renderWall(wall, save);
+    }
   }
 
   /* ============ 渲染：难度选择 ============ */
@@ -218,8 +227,29 @@
     renderModeCards(save);
 
     document.getElementById('btn-parent').addEventListener('click', function () {
-      showToast('家长面板将在第 7 轮迭代开放：练习时长、速度趋势、准确率');
+      showToast('家长面板：长按「家长面板」按钮 1.5 秒即可进入');
     });
+
+    // 家长面板长按入口（防孩子误触：需按住 1.5 秒才进入）
+    var btnParent = document.getElementById('btn-parent');
+    var pressTimer = null;
+    function startPress() {
+      if (pressTimer) return;
+      btnParent.classList.add('pressing');
+      pressTimer = setTimeout(function () {
+        pressTimer = null;
+        btnParent.classList.remove('pressing');
+        if (window.TQ.parent) window.TQ.parent.enter();
+      }, 1500);
+    }
+    function cancelPress() {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      btnParent.classList.remove('pressing');
+    }
+    btnParent.addEventListener('pointerdown', function (e) { e.preventDefault(); startPress(); });
+    btnParent.addEventListener('pointerup', cancelPress);
+    btnParent.addEventListener('pointerleave', cancelPress);
+    btnParent.addEventListener('pointercancel', cancelPress);
 
     showScene('menu');
   }

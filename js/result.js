@@ -53,8 +53,25 @@
     var modeName = SUBTITLE[result.mode] || '打字练习';
     var stars = result.stars || 0;
 
+    // 评估成就解锁（需先 recordResult 写入本局星级，allModes 才正确判定）
+    var ach = (window.TQ.achievements && window.TQ.achievements.evaluate)
+      ? window.TQ.achievements.evaluate(result) : { newlyUnlocked: [], all: [] };
+    var bannerHtml = '';
+    if (ach.newlyUnlocked && ach.newlyUnlocked.length) {
+      bannerHtml =
+        '<div class="ach-unlocked-banner">' +
+          '<div class="ach-banner-title">🏆 解锁新成就！</div>' +
+          ach.newlyUnlocked.map(function (a) {
+            return '<div class="ach-banner-item">' +
+              '<span class="ach-banner-medal" style="--ach-color:' + a.color + '">' + a.icon + '</span>' +
+              '<span><b>' + a.name + '</b> — ' + a.desc + '</span></div>';
+          }).join('') +
+        '</div>';
+    }
+
     elStage.innerHTML =
       '<div class="result-card">' +
+        bannerHtml +
         '<p class="result-mode-tag">' + modeName + ' · L' + result.difficulty + '</p>' +
         '<h2 class="result-title">' + (TITLE_BY_STARS[stars] || TITLE_BY_STARS[0]) + '</h2>' +
         '<div class="result-stars" id="result-stars">' +
@@ -79,10 +96,16 @@
 
     // 星级与 WPM 历史写入存档（星级只升不降）
     window.TQ.storage.recordResult(
-      result.mode, result.difficulty, stars, result.wpm, result.accuracy
+      result.mode, result.difficulty, stars, result.wpm, result.accuracy,
+      { totalKeys: result.totalKeys, elapsedMs: result.elapsedMs }
     );
 
     window.TQ.app.showScene('result');
+
+    // 庆祝彩带：至少 1 星（通关）才放
+    if (stars > 0 && window.TQ.celebrate) {
+      window.TQ.celebrate.confetti();
+    }
 
     // 星星逐颗点亮（带音效）
     var starEls = elStage.querySelectorAll('.result-star');
@@ -96,6 +119,10 @@
     }
     if (stars > 0) {
       setTimeout(function () { window.TQ.audio.play('win'); }, 350 + stars * 320 + 200);
+    }
+    if (ach.newlyUnlocked && ach.newlyUnlocked.length) {
+      setTimeout(function () { window.TQ.audio.play('achievement'); },
+        350 + ach.newlyUnlocked.length * 320 + 400);
     }
 
     document.getElementById('btn-retry').addEventListener('click', function () {
