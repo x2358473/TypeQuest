@@ -167,6 +167,7 @@
     session.start();
     elTurtle.classList.add('turtle-go');
     startRabbit();
+    updateTargetHint();          // 开局立即高亮首个目标键（指法教练层）
   }
 
   function cleanup() {

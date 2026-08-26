@@ -148,6 +148,7 @@
         mode: state.mode,
         difficulty: state.difficulty,
         completed: !!completed,
+        correct: state.correct,
         wpm: Math.round(snap.wpm),
         accuracy: snap.accuracy,
         score: snap.score,
