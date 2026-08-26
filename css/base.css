@@ -106,6 +106,20 @@ body {
   background: #fff;
 }
 
+.btn-primary {
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
+  color: #fff;
+  padding: 9px 18px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, .3);
+}
+.btn-primary:hover {
+  box-shadow: 0 5px 16px rgba(37, 99, 235, .42);
+  transform: translateY(-1px);
+}
+
 /* ---------- 星星 ---------- */
 .star-row { display: inline-flex; gap: 3px; align-items: center; }
 .star {

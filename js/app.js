@@ -228,6 +228,7 @@
   window.TQ = window.TQ || {};
   window.TQ.app = {
     showScene: showScene,
+    registerScene: registerScene,   // 供 practice.js / 游戏模式注册新场景
     showToast: showToast,
     MODES: MODES,
     DIFFICULTIES: DIFFICULTIES,
