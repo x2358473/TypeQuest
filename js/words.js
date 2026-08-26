@@ -137,6 +137,22 @@
     return out.join('. ') + '.';
   }
 
+  /**
+   * 从短句中截取连续两词短语（数组）
+   * 用途：气球/怪兽等游戏模式在 L5 的 Token（带空格，练习空格键）
+   * @param {number} count 短语条数
+   * @returns {string[]} 如 ["the cat", "is on"]
+   */
+  function phrases(count) {
+    var out = [];
+    for (var i = 0; i < (count || 1); i++) {
+      var ws = pick(SENTENCES).split(' ');
+      var start = Math.floor(Math.random() * (ws.length - 1));
+      out.push(ws.slice(start, start + 2).join(' '));
+    }
+    return out;
+  }
+
   /** 各级别元信息（家长面板/难度提示用） */
   function levelInfo(level) {
     return {
@@ -152,6 +168,7 @@
   window.TQ.words = {
     stream: stream,
     levelInfo: levelInfo,
+    phrases: phrases,
     HOME_KEYS: HOME_KEYS,
     ALL_LETTERS: ALL_LETTERS
   };

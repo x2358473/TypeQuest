@@ -18,7 +18,7 @@
       id: 'balloon',
       name: '打气球',
       desc: '字母气球飘下来啦，快按对按键把它们打爆！',
-      available: false,           // 迭代 3 开放
+      available: true,            // 迭代 3 已开放
       icon: balloonIcon()
     },
     {

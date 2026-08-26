@@ -1,0 +1,410 @@
+/* ============================================================
+   键指如飞 TypeQuest — 游戏场景样式（打气球 · 迭代 3）+ 共享结算页
+   ============================================================ */
+
+/* ---------- 打气球：场景骨架 ---------- */
+.scene-balloon { position: relative; }
+
+.balloon-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.balloon-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.balloon-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- HUD 指标条 ---------- */
+.balloon-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-lives {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.heart {
+  width: 21px;
+  height: 21px;
+  color: #EF4444;
+  transition: color .25s ease, transform .25s ease, opacity .25s ease;
+}
+.heart.lost {
+  color: #E2E8F0;
+  transform: scale(.8);
+  opacity: .65;
+}
+
+/* ---------- 游戏场地 ---------- */
+.balloon-field {
+  flex: 1;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  background: linear-gradient(180deg, #DDEEFF 0%, #E9F5FF 62%, #F0F9EE 100%);
+}
+
+/* CSS 云朵（box-shadow 拼叠） */
+.balloon-field::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 9%;
+  width: 88px;
+  height: 26px;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  box-shadow:
+    48px 16px 0 -5px rgba(255, 255, 255, .78),
+    -38px 24px 0 -7px rgba(255, 255, 255, .6),
+    150px 44px 0 -9px rgba(255, 255, 255, .5);
+  pointer-events: none;
+}
+
+.balloon-grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: linear-gradient(180deg, #A5E2A0, #7BCB76);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 生命损失时场地红闪 */
+.balloon-field.hurt {
+  animation: field-hurt .45s ease;
+}
+@keyframes field-hurt {
+  30% { box-shadow: inset 0 0 0 6px rgba(239, 68, 68, .5), var(--shadow-card); }
+}
+
+/* ---------- 气球 ---------- */
+.balloon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 26px 24px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 74% 86%, rgba(0, 0, 0, .12), rgba(0, 0, 0, 0) 48%),
+    var(--bl-color);
+  box-shadow:
+    inset -6px -10px 18px rgba(0, 0, 0, .10),
+    0 6px 16px rgba(30, 41, 59, .16);
+  will-change: transform;
+  cursor: default;
+}
+
+/* 气球结 */
+.balloon::before {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--bl-dark);
+  border-radius: 3px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* 气球线 */
+.balloon::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 7px;
+  width: 2px;
+  height: 34px;
+  background: rgba(71, 85, 105, .5);
+  border-radius: 2px;
+  transform: translateX(-50%) rotate(7deg);
+  transform-origin: top center;
+}
+
+/* 锁定中的气球：白色描边光圈脉冲 */
+.balloon.engaged {
+  z-index: 3;
+  animation: bl-glow 1s ease-in-out infinite;
+}
+@keyframes bl-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--bl-color), 0 8px 18px rgba(30, 41, 59, .2); }
+  50%      { box-shadow: 0 0 0 5px #fff, 0 0 0 10px var(--bl-color), 0 8px 18px rgba(30, 41, 59, .2); }
+}
+
+/* 逃脱（落地）淡出 */
+.balloon.escaped {
+  opacity: 0;
+  filter: grayscale(1);
+  transition: opacity .3s ease, filter .3s ease;
+}
+
+/* 气球上的字母/单词 */
+.balloon-token {
+  display: flex;
+  gap: 1px;
+  font-family: "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .28);
+}
+
+.bt-ch {
+  padding: 0 1px;
+  border-radius: 4px;
+  transition: opacity .12s ease, background .12s ease;
+}
+.bt-ch.done { opacity: .42; }
+.bt-ch.cur {
+  background: #fff;
+  color: var(--bl-dark);
+  text-shadow: none;
+  padding: 0 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+.bt-ch.bt-space {
+  font-size: .68em;
+  opacity: .85;
+  align-self: center;
+}
+
+/* ---------- 击破特效 ---------- */
+.pop-burst {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+.pop-burst::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--bl-color, #fff);
+  transform: translate(-50%, -50%);
+  animation: burst-ring .42s ease-out forwards;
+}
+@keyframes burst-ring {
+  from { transform: translate(-50%, -50%) scale(.6); opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(5.2); opacity: 0; }
+}
+.pp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bl-color, #FF6B6B);
+  animation: pp-fly .48s cubic-bezier(.22, .61, .36, .94) forwards;
+}
+@keyframes pp-fly {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to   { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.25); opacity: 0; }
+}
+
+/* ---------- 开场说明浮层 ---------- */
+.balloon-ready {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(226, 240, 255, .72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border-radius: inherit;
+}
+.balloon-ready[hidden] { display: none; }   /* 覆盖 display:flex */
+
+.ready-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: 24px 32px 26px;
+  text-align: center;
+  max-width: 430px;
+  animation: card-in .4s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.ready-card h3 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--c-balloon);
+}
+.ready-card > p {
+  font-size: 14px;
+  color: var(--c-ink-soft);
+  margin-bottom: 12px;
+}
+.ready-card ul {
+  list-style: none;
+  text-align: left;
+  display: grid;
+  gap: 7px;
+  padding: 12px 16px;
+  background: var(--c-balloon-soft);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: var(--c-ink);
+}
+.ready-card li b { color: var(--c-balloon); }
+
+@keyframes card-in {
+  from { transform: scale(.86) translateY(12px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ---------- 指法提示行 ---------- */
+.balloon-hint {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  text-align: center;
+}
+
+.balloon-kb { max-width: 720px; margin: 0 auto; width: 100%; }
+
+/* ============================================================
+   共享结算页（result.js 渲染）
+   ============================================================ */
+.scene-result { position: relative; }
+
+.result-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-card {
+  background: var(--c-card);
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
+  padding: 34px 52px 30px;
+  text-align: center;
+  max-width: 580px;
+  animation: card-in .45s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+.result-mode-tag {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
+  padding: 4px 14px;
+  border-radius: 999px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.result-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.result-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+.result-star {
+  width: 64px;
+  height: 64px;
+  color: #E2E8F0;
+}
+.result-star.lit {
+  color: var(--c-star);
+  animation: star-pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.result-item {
+  background: #F1F5F9;
+  border-radius: 14px;
+  padding: 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.result-item b {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--c-primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+.result-item span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-soft);
+}
+
+.result-hint {
+  font-size: 13px;
+  color: var(--c-ink-soft);
+  margin-bottom: 18px;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 960px) {
+  .balloon-stats { flex-wrap: wrap; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+  .result-card { padding: 26px 28px 24px; }
+}
+
+@media (max-height: 720px) {
+  .balloon-field { min-height: 170px; }
+  .balloon-token { font-size: 23px; }
+  .balloon { padding: 16px 22px 20px; }
+  .result-star { width: 52px; height: 52px; }
+}

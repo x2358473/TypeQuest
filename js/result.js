@@ -1,0 +1,117 @@
+/**
+ * 键指如飞 TypeQuest — 共享结算场景 (result.js)
+ *
+ * 职责：
+ *  - 把 engine.finish() 的 result 渲染成结算页（星星逐颗点亮 + 指标 + 操作按钮）
+ *  - 四个游戏模式复用（打气球/小怪兽/小宠物/龟兔赛跑）
+ *  - 星级与 WPM 历史写入存档（storage.recordResult）
+ *
+ * 依赖：storage.js / audio.js / app.js（先于本文件加载）
+ */
+(function () {
+  'use strict';
+
+  /* ============ DOM ============ */
+  var elStage = null;
+
+  /* ============ 文案 ============ */
+  var TITLE_BY_STARS = [
+    '差一点点，再试一次吧！',
+    '完成啦，继续加油！',
+    '很棒的成绩，真厉害！',
+    '太出色了，键指如飞！'
+  ];
+
+  var SUBTITLE = {
+    balloon: '打气球大冒险',
+    monster: '小怪兽快跑',
+    pet: '喂养小宠物',
+    race: '龟兔赛跑',
+    practice: '自由练习'
+  };
+
+  /* ============ 渲染 ============ */
+
+  /**
+   * 显示结算页
+   * @param {Object} result engine.finish() 的返回值 {mode, difficulty, completed, wpm, accuracy, score, maxCombo, elapsedMs, stars}
+   * @param {Object} opts {onRetry: Function, onMenu: Function}
+   */
+  function show(result, opts) {
+    opts = opts || {};
+    elStage = document.getElementById('result-stage');
+    if (!elStage) return;
+
+    var modeName = SUBTITLE[result.mode] || '打字练习';
+    var stars = result.stars || 0;
+
+    elStage.innerHTML =
+      '<div class="result-card">' +
+        '<p class="result-mode-tag">' + modeName + ' · L' + result.difficulty + '</p>' +
+        '<h2 class="result-title">' + (TITLE_BY_STARS[stars] || TITLE_BY_STARS[0]) + '</h2>' +
+        '<div class="result-stars" id="result-stars">' +
+          starSvg() + starSvg() + starSvg() +
+        '</div>' +
+        '<div class="result-grid">' +
+          resultItem(Math.round(result.wpm), 'WPM 速度') +
+          resultItem(Math.round(result.accuracy * 100) + '%', '准确率') +
+          resultItem(result.score, '得分') +
+          resultItem(result.maxCombo, '最大连击') +
+        '</div>' +
+        '<p class="result-hint">' +
+          (result.completed
+            ? '3 星目标：WPM ' + window.TQ.engine.WPM_TARGET[result.difficulty] + ' 以上，准确率 95% 以上'
+            : '生命耗尽了——打得再稳一点，气球就不会溜走啦') +
+        '</p>' +
+        '<div class="result-actions">' +
+          '<button class="btn btn-primary" id="btn-retry" type="button">🔁 再来一次</button>' +
+          '<button class="btn btn-ghost" id="btn-result-menu" type="button">🏠 返回菜单</button>' +
+        '</div>' +
+      '</div>';
+
+    // 星级与 WPM 历史写入存档（星级只升不降）
+    window.TQ.storage.recordResult(
+      result.mode, result.difficulty, stars, result.wpm, result.accuracy
+    );
+
+    window.TQ.app.showScene('result');
+
+    // 星星逐颗点亮（带音效）
+    var starEls = elStage.querySelectorAll('.result-star');
+    for (var i = 0; i < stars; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          starEls[idx].classList.add('lit');
+          window.TQ.audio.play('star');
+        }, 350 + idx * 320);
+      })(i);
+    }
+    if (stars > 0) {
+      setTimeout(function () { window.TQ.audio.play('win'); }, 350 + stars * 320 + 200);
+    }
+
+    document.getElementById('btn-retry').addEventListener('click', function () {
+      window.TQ.audio.play('click');
+      if (typeof opts.onRetry === 'function') opts.onRetry();
+    });
+    document.getElementById('btn-result-menu').addEventListener('click', function () {
+      window.TQ.audio.play('click');
+      window.TQ.app.refreshMenu();          // 菜单星级进度即时刷新
+      window.TQ.app.showScene('menu');
+    });
+  }
+
+  function resultItem(value, label) {
+    return '<div class="result-item"><b>' + value + '</b><span>' + label + '</span></div>';
+  }
+
+  function starSvg() {
+    return '<svg class="result-star" viewBox="0 0 24 24">' +
+           '<path fill="currentColor" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8z"/>' +
+           '</svg>';
+  }
+
+  /* ============ 对外接口 ============ */
+  window.TQ = window.TQ || {};
+  window.TQ.result = { show: show };
+})();

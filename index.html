@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
   <link rel="stylesheet" href="css/keyboard.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
   <div id="app">
@@ -101,7 +102,48 @@
       </div>
     </section>
 
-    <!-- ========== 场景：游戏（迭代 3-6 填充） ========== -->
+    <!-- ========== 场景：打气球（迭代 3） ========== -->
+    <section id="scene-balloon" class="scene scene-balloon">
+      <div class="balloon-wrap">
+        <header class="balloon-header">
+          <button class="btn btn-ghost btn-back" type="button">← 返回菜单 (Esc)</button>
+          <h2 class="balloon-title">🎈 打气球 <span class="practice-level-tag" id="balloon-level-tag">L1</span></h2>
+          <div class="practice-toggles">
+            <label class="toggle"><input type="checkbox" id="bl-toggle-sound" checked><span>🔊 音效</span></label>
+            <label class="toggle"><input type="checkbox" id="bl-toggle-coach" checked><span>🎹 教练提示</span></label>
+          </div>
+        </header>
+
+        <div class="balloon-stats">
+          <div class="stat stat-lives" id="bl-lives" title="生命"></div>
+          <div class="stat"><b id="bl-score">0</b><span>得分</span></div>
+          <div class="stat"><b id="bl-wpm">0</b><span>WPM</span></div>
+          <div class="stat stat-combo"><b id="bl-combo">0</b><span>连击</span></div>
+          <div class="stat"><b id="bl-progress">0/20</b><span>击破进度</span></div>
+        </div>
+
+        <div class="balloon-field" id="balloon-field">
+          <div class="balloon-grass"></div>
+          <div class="balloon-ready" id="balloon-ready" hidden>
+            <div class="ready-card">
+              <h3>🎈 打气球</h3>
+              <p>看准气球上的字母，在它落地前用键盘把它打爆！</p>
+              <ul>
+                <li>🎯 击破 <b id="ready-target">20</b> 个气球即可过关</li>
+                <li>💔 气球落地会损失一颗心，一共 5 颗</li>
+                <li>⌨️ 跟着下方小键盘亮起的键，用对的指法打</li>
+              </ul>
+              <button class="btn btn-primary" id="btn-balloon-start" type="button">🚀 开始！（或按任意键）</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="balloon-hint" id="balloon-hint"></p>
+        <div class="balloon-kb" id="balloon-kb"></div>
+      </div>
+    </section>
+
+    <!-- ========== 场景：游戏（迭代 4-6 模式复用） ========== -->
     <section id="scene-game" class="scene scene-game">
       <div class="game-stage" id="game-stage"></div>
     </section>
@@ -122,5 +164,7 @@
   <script src="js/engine.js"></script>
   <script src="js/app.js"></script>
   <script src="js/practice.js"></script>
+  <script src="js/result.js"></script>
+  <script src="js/modes/balloon.js"></script>
 </body>
 </html>
