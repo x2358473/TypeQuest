@@ -32,7 +32,7 @@
       id: 'pet',
       name: '喂养小宠物',
       desc: '打对一个单词才能喂食，看着它从蛋里孵出来长大！',
-      available: false,           // 迭代 5 开放
+      available: true,            // 迭代 5 已开放
       icon: petIcon()
     },
     {

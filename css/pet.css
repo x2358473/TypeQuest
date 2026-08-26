@@ -1,0 +1,187 @@
+/**
+ * 键指如飞 TypeQuest — 喂养小宠物场景样式 (pet.css)
+ * 绿色草地 + CSS/SVG 绘制宠物（蛋 → 成兽进化），零图片文件
+ */
+
+.scene-pet { background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 55%, #A7F3D0 100%); }
+
+.pet-wrap {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 14px 18px 16px;
+}
+
+.pet-header, .pet-header .practice-level-tag { color: #065F46; }
+.pet-header .practice-level-tag { background: #10B981; color: #fff; }
+
+/* ============ 顶部统计条 ============ */
+.pet-stats {
+  display: flex; gap: 10px; justify-content: center;
+  margin: 6px 0 4px;
+}
+.pet-stats .stat {
+  background: rgba(255, 255, 255, .85);
+  border: 2px solid #6EE7B7;
+  color: #065F46;
+  box-shadow: 0 3px 0 rgba(16, 185, 129, .25);
+}
+.pet-stats .stat.combo-hot { border-color: #F59E0B; animation: comboPulse .5s infinite alternate; }
+.pet-stats .stat b { color: #047857; }
+
+/* ============ 主场地 ============ */
+.pet-field {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* ---- 宠物区 ---- */
+.pet-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pet-creature {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  transition: transform .55s cubic-bezier(.34, 1.56, .64, 1);
+}
+.pet-creature svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* 蛋与身体默认显隐由阶段类控制 */
+.pet-creature .pc-egg { display: none; }
+.pet-creature .pc-creature-svg { display: block; transform-origin: 60px 100px; }
+
+/* 阶段 0：只显示蛋，身体隐藏 */
+.pet-stage-0 .pc-egg { display: block; }
+.pet-stage-0 .pc-creature-svg { display: none; }
+
+/* 阶段 1：破壳——蛋裂开 + 小动物探头 */
+.pet-stage-1 .pc-egg { display: block; }
+.pet-stage-1 .pc-creature-svg { display: block; transform: translateY(26px) scale(.42); opacity: .96; }
+.pet-stage-1 .pc-crack { display: block; }
+
+/* 阶段 2-5：身体渐大，蛋隐藏 */
+.pet-stage-2 .pc-egg,
+.pet-stage-3 .pc-egg,
+.pet-stage-4 .pc-egg,
+.pet-stage-5 .pc-egg { display: none; }
+.pet-stage-2 .pc-creature-svg { transform: scale(.72); }
+.pet-stage-3 .pc-creature-svg { transform: scale(.84); }
+.pet-stage-4 .pc-creature-svg { transform: scale(.94); }
+.pet-stage-5 .pc-creature-svg { transform: scale(1.04); }
+
+/* 皇冠仅在成年（阶段 5）显示 */
+.pc-crown { display: none; }
+.pet-stage-5 .pc-crown { display: block; }
+
+/* 蛋裂痕默认隐藏 */
+.pc-crack { display: none; }
+
+.pet-creature.evolve { animation: petEvolve .6s ease; }
+@keyframes petEvolve {
+  0%   { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+  35%  { filter: drop-shadow(0 0 14px rgba(251, 191, 36, .9)); transform: scale(1.12); }
+  100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+}
+
+.pet-stage-name {
+  font-size: 18px; font-weight: 700; color: #047857;
+  background: rgba(255, 255, 255, .8);
+  padding: 2px 14px; border-radius: 999px;
+  border: 2px solid #6EE7B7;
+}
+
+/* 喂食成功：整只宠物开心蹦跳 */
+.pet-field.pet-happy .pet-creature { animation: petBounce .5s ease; }
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-14px) rotate(-4deg); }
+  60% { transform: translateY(-6px) rotate(3deg); }
+}
+
+/* ---- 食物单词 ---- */
+.pet-food { text-align: center; }
+.pet-food-label { color: #047857; font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+.pet-chars {
+  display: inline-flex; gap: 6px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, .92);
+  border: 3px solid #34D399;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(16, 185, 129, .3);
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+}
+.pet-chars.shake { animation: foodShake .35s ease; }
+@keyframes foodShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+
+.pf-ch {
+  font-size: 30px; font-weight: 800; font-family: 'Comic Sans MS', 'Baloo', system-ui, sans-serif;
+  color: #9CA3AF;
+  min-width: 22px; text-align: center;
+  padding: 2px 4px; border-radius: 8px;
+  transition: color .12s, background .12s, transform .12s;
+}
+.pf-ch.pf-space { color: #CBD5E1; }
+.pf-ch.done { color: #059669; }
+.pf-ch.cur {
+  color: #fff; background: #10B981;
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .35);
+}
+
+/* ---- 漂浮爱心 ---- */
+.pet-heart {
+  position: absolute;
+  bottom: 52%; left: 50%;
+  width: 18px; height: 18px;
+  background: #FB7185;
+  transform: rotate(-45deg);
+  pointer-events: none;
+  animation: heartFloat .9s ease-out forwards;
+}
+.pet-heart::before, .pet-heart::after {
+  content: ''; position: absolute; width: 18px; height: 18px;
+  background: #FB7185; border-radius: 50%;
+}
+.pet-heart::before { top: -9px; left: 0; }
+.pet-heart::after { left: 9px; top: 0; }
+@keyframes heartFloat {
+  0%   { opacity: 0; transform: rotate(-45deg) translateY(0) scale(.6); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-45deg) translateY(-70px) scale(1); }
+}
+
+/* ---- 开场说明浮层（复用 ready-card） ---- */
+.pet-ready {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 95, 70, .28);
+  z-index: 5;
+}
+.pet-ready[hidden] { display: none; }
+
+/* ---- 提示文字 + 键盘 ---- */
+.pet-hint {
+  text-align: center; color: #047857; font-weight: 600;
+  min-height: 20px; margin: 4px 0 6px;
+}
+.pet-kb { padding-top: 2px; }
+.pet-kb .tq-keyboard { margin: 0 auto; }

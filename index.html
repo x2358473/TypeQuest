@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/keyboard.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/monster.css">
+  <link rel="stylesheet" href="css/pet.css">
 </head>
 <body>
   <div id="app">
@@ -197,6 +198,80 @@
       </div>
     </section>
 
+    <!-- ========== 场景：喂养小宠物（迭代 5） ========== -->
+    <section id="scene-pet" class="scene scene-pet">
+      <div class="pet-wrap">
+        <header class="pet-header">
+          <button class="btn btn-ghost btn-back" type="button">← 返回菜单 (Esc)</button>
+          <h2 class="pet-title">🐣 喂养小宠物 <span class="practice-level-tag" id="pet-level-tag">L1</span></h2>
+          <div class="practice-toggles">
+            <label class="toggle"><input type="checkbox" id="pe-toggle-sound" checked><span>🔊 音效</span></label>
+            <label class="toggle"><input type="checkbox" id="pe-toggle-coach" checked><span>🎹 教练提示</span></label>
+          </div>
+        </header>
+
+        <div class="pet-stats">
+          <div class="stat"><b id="pe-score">0</b><span>得分</span></div>
+          <div class="stat"><b id="pe-wpm">0</b><span>WPM</span></div>
+          <div class="stat stat-combo"><b id="pe-combo">0</b><span>连击</span></div>
+          <div class="stat"><b id="pe-progress">0/6</b><span>喂食进度</span></div>
+        </div>
+
+        <div class="pet-field" id="pet-field">
+          <div class="pet-area">
+            <div class="pet-creature pet-stage-0" id="pet-creature">
+              <svg class="pc-egg" viewBox="0 0 120 120" aria-hidden="true">
+                <ellipse cx="60" cy="68" rx="36" ry="46" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+                <circle cx="48" cy="58" r="5" fill="#F59E0B" opacity=".55"/>
+                <circle cx="74" cy="72" r="4" fill="#F59E0B" opacity=".55"/>
+                <circle cx="60" cy="88" r="6" fill="#F59E0B" opacity=".55"/>
+                <path class="pc-crack" d="M60 22 L54 40 L64 52 L56 70 L62 84" fill="none" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <svg class="pc-creature-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(6,95,70,.18)"/>
+                <path d="M24 64 C24 36 40 22 60 22 C80 22 96 36 96 64 C96 92 80 104 60 104 C40 104 24 92 24 64 Z" fill="#34D399" stroke="#059669" stroke-width="3"/>
+                <ellipse cx="60" cy="74" rx="26" ry="22" fill="#A7F3D0"/>
+                <circle cx="48" cy="56" r="9" fill="#fff" stroke="#065F46" stroke-width="2"/>
+                <circle cx="72" cy="56" r="9" fill="#fff" stroke="#065F46" stroke-width="2"/>
+                <circle cx="50" cy="58" r="4" fill="#0F172A"/>
+                <circle cx="74" cy="58" r="4" fill="#0F172A"/>
+                <circle cx="38" cy="72" r="5" fill="#FBCFE8" opacity=".85"/>
+                <circle cx="82" cy="72" r="5" fill="#FBCFE8" opacity=".85"/>
+                <path d="M50 78 Q60 88 70 78" fill="none" stroke="#065F46" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="46" cy="104" rx="10" ry="6" fill="#059669"/>
+                <ellipse cx="74" cy="104" rx="10" ry="6" fill="#059669"/>
+                <g class="pc-crown">
+                  <path d="M44 20 L52 30 L60 14 L68 30 L76 20 L72 40 L48 40 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+            <div class="pet-stage-name" id="pet-stage-name">蛋蛋</div>
+          </div>
+
+          <div class="pet-food" id="pet-food">
+            <p class="pet-food-label">小动物饿了，打对单词喂饱它！</p>
+            <div class="pet-chars" id="pet-chars"></div>
+          </div>
+
+          <div class="pet-ready" id="pet-ready" hidden>
+            <div class="ready-card">
+              <h3>🐣 喂养小宠物</h3>
+              <p>打出完整的单词，小动物就能吃上美食，慢慢长大！</p>
+              <ul>
+                <li>🍎 喂饱 <b id="pe-ready-target">6</b> 个单词，看它从蛋孵化为伙伴</li>
+                <li>⌨️ 整词打对才算喂成功，打错要重新来哦</li>
+                <li>⌨️ 跟着下方小键盘亮起的键，用对的指法打</li>
+              </ul>
+              <button class="btn btn-primary" id="btn-pet-start" type="button">🚀 开始！（或按任意键）</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="pet-hint" id="pet-hint"></p>
+        <div class="pet-kb" id="pet-kb"></div>
+      </div>
+    </section>
+
     <!-- ========== 场景：游戏（迭代 4-6 模式复用） ========== -->
     <section id="scene-game" class="scene scene-game">
       <div class="game-stage" id="game-stage"></div>
@@ -221,5 +296,6 @@
   <script src="js/result.js"></script>
   <script src="js/modes/balloon.js"></script>
   <script src="js/modes/monster.js"></script>
+  <script src="js/modes/pet.js"></script>
 </body>
 </html>
