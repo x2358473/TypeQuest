@@ -1,0 +1,154 @@
+/* ============================================================
+   键指如飞 TypeQuest — 基础样式
+   全局变量 / 重置 / 通用组件（按钮、星星、Toast）
+   ============================================================ */
+
+:root {
+  /* 主题色板（活泼但整洁，面向 10-12 岁） */
+  --c-bg-top: #EFF6FF;          /* 天空浅蓝 */
+  --c-bg-bottom: #FDF6EC;       /* 奶油暖白 */
+  --c-ink: #1E293B;             /* 主文字 */
+  --c-ink-soft: #64748B;        /* 次级文字 */
+  --c-card: #FFFFFF;
+  --c-primary: #3B82F6;         /* 主品牌蓝 */
+  --c-primary-deep: #2563EB;
+  --c-star: #F59E0B;            /* 星星金 */
+
+  /* 四模式主题色 */
+  --c-balloon: #FF6B6B;         /* 打气球 · 珊瑚红 */
+  --c-balloon-soft: #FFF0F0;
+  --c-monster: #8B5CF6;         /* 小怪兽 · 紫 */
+  --c-monster-soft: #F3EEFF;
+  --c-pet: #10B981;             /* 小宠物 · 绿 */
+  --c-pet-soft: #EAF9F3;
+  --c-race: #0EA5E9;            /* 龟兔赛跑 · 天蓝 */
+  --c-race-soft: #E8F6FE;
+
+  /* 指法分区色（迭代 2 键盘使用，先定义保持全局一致） */
+  --finger-l-pinky:  #F472B6;
+  --finger-l-ring:   #FB923C;
+  --finger-l-middle: #FACC15;
+  --finger-l-index:  #4ADE80;
+  --finger-r-index:  #4ADE80;
+  --finger-r-middle: #60A5FA;
+  --finger-r-ring:   #A78BFA;
+  --finger-r-pinky:  #F472B6;
+  --finger-thumb:    #94A3B8;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-card: 0 4px 14px rgba(30, 41, 59, .08), 0 1px 3px rgba(30, 41, 59, .06);
+  --shadow-pop: 0 8px 24px rgba(37, 99, 235, .18);
+  --font-stack: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-stack);
+  color: var(--c-ink);
+  background: linear-gradient(180deg, var(--c-bg-top) 0%, var(--c-bg-bottom) 100%);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#app {
+  height: 100vh;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ---------- 场景切换 ---------- */
+.scene {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: scene-in .35s ease both;
+}
+.scene.is-active { display: flex; }
+
+@keyframes scene-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 通用按钮 ---------- */
+.btn {
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  user-select: none;
+}
+.btn:active { transform: scale(.96); }
+
+.btn-ghost {
+  background: rgba(255, 255, 255, .7);
+  color: var(--c-ink-soft);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1.5px solid rgba(100, 116, 139, .22);
+}
+.btn-ghost:hover {
+  color: var(--c-primary-deep);
+  border-color: var(--c-primary);
+  background: #fff;
+}
+
+/* ---------- 星星 ---------- */
+.star-row { display: inline-flex; gap: 3px; align-items: center; }
+.star {
+  width: 18px; height: 18px;
+  color: #E2E8F0;
+}
+.star.lit { color: var(--c-star); }
+.star.lit { animation: star-pop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+.star:nth-child(1).lit { animation-delay: .05s; }
+.star:nth-child(2).lit { animation-delay: .15s; }
+.star:nth-child(3).lit { animation-delay: .25s; }
+
+@keyframes star-pop {
+  from { transform: scale(0) rotate(-30deg); }
+  to   { transform: scale(1) rotate(0); }
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(30, 41, 59, .92);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 100;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- 无障碍 ---------- */
+button:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, .45);
+  outline-offset: 2px;
+}

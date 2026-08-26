@@ -1,0 +1,273 @@
+/* ============================================================
+   键指如飞 TypeQuest — 场景样式
+   迭代 1：主菜单（页头 / 模式卡片 / 难度栏）
+   ============================================================ */
+
+/* ---------- 菜单页头 ---------- */
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px 18px;
+}
+
+.logo { display: flex; align-items: center; gap: 14px; }
+
+.logo-icon {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 6px rgba(37, 99, 235, .25));
+}
+
+.logo-text h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(120deg, var(--c-primary-deep), #7C3AED);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.15;
+}
+.logo-text p {
+  font-size: 13px;
+  color: var(--c-ink-soft);
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.header-actions { display: flex; align-items: center; gap: 12px; }
+
+.offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #059669;
+  background: #D1FAE5;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ---------- 模式卡片网格 ---------- */
+.menu-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.mode-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-content: stretch;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 16px 20px;
+  background: var(--c-card);
+  border-radius: var(--radius-lg);
+  border: 2.5px solid transparent;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  animation: card-in .5s cubic-bezier(.34, 1.3, .64, 1) both;
+}
+.mode-card:nth-child(1) { animation-delay: .05s; }
+.mode-card:nth-child(2) { animation-delay: .12s; }
+.mode-card:nth-child(3) { animation-delay: .19s; }
+.mode-card:nth-child(4) { animation-delay: .26s; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mode-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-pop);
+}
+.mode-card:active { transform: translateY(-2px) scale(.98); }
+
+.mode-card[data-mode="balloon"]:hover { border-color: var(--c-balloon); }
+.mode-card[data-mode="monster"]:hover { border-color: var(--c-monster); }
+.mode-card[data-mode="pet"]:hover     { border-color: var(--c-pet); }
+.mode-card[data-mode="race"]:hover    { border-color: var(--c-race); }
+
+/* 卡片顶部色带 */
+.mode-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+}
+.mode-card[data-mode="balloon"]::before { background: var(--c-balloon); }
+.mode-card[data-mode="monster"]::before { background: var(--c-monster); }
+.mode-card[data-mode="pet"]::before     { background: var(--c-pet); }
+.mode-card[data-mode="race"]::before    { background: var(--c-race); }
+
+/* 图标气泡 */
+.mode-icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-top: 6px;
+}
+.mode-card[data-mode="balloon"] .mode-icon { background: var(--c-balloon-soft); }
+.mode-card[data-mode="monster"] .mode-icon { background: var(--c-monster-soft); }
+.mode-card[data-mode="pet"] .mode-icon     { background: var(--c-pet-soft); }
+.mode-card[data-mode="race"] .mode-icon    { background: var(--c-race-soft); }
+
+.mode-icon svg { display: block; }
+
+.mode-card:hover .mode-icon { animation: icon-bounce .6s ease; }
+@keyframes icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-8px); }
+  70%      { transform: translateY(-3px); }
+}
+
+.mode-name {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.mode-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--c-ink-soft);
+  min-height: 40px;
+}
+
+/* 卡片进度区 */
+.mode-progress {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1.5px dashed rgba(100, 116, 139, .2);
+}
+
+.mode-stars-label { font-size: 12px; font-weight: 600; color: var(--c-ink-soft); }
+
+.mode-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-star);
+}
+
+/* 开发中角标 */
+.coming-badge {
+  position: absolute;
+  top: 14px;
+  right: -34px;
+  transform: rotate(38deg);
+  background: rgba(100, 116, 139, .85);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 38px;
+  pointer-events: none;
+}
+
+/* ---------- 底部难度栏 ---------- */
+.menu-footer {
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.difficulty-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--c-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 12px 20px;
+}
+
+.difficulty-label {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+
+.difficulty-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.difficulty-btn {
+  font-family: inherit;
+  border: 2px solid rgba(100, 116, 139, .2);
+  background: #F8FAFC;
+  color: var(--c-ink-soft);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .18s ease;
+  white-space: nowrap;
+}
+.difficulty-btn:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary-deep);
+  transform: translateY(-1px);
+}
+.difficulty-btn.is-active {
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
+  border-color: var(--c-primary-deep);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, .35);
+}
+
+.difficulty-hint {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--c-ink-soft);
+  font-weight: 600;
+}
+
+.menu-tip {
+  text-align: center;
+  font-size: 12.5px;
+  color: rgba(100, 116, 139, .75);
+  letter-spacing: .5px;
+}
+
+/* ---------- 窄屏适配（笔记本小窗口） ---------- */
+@media (max-width: 960px) {
+  .mode-grid { grid-template-columns: repeat(2, 1fr); }
+  #app { overflow-y: auto; }
+  .difficulty-hint { display: none; }
+}
+
+@media (max-height: 700px) {
+  .logo-text h1 { font-size: 24px; }
+  .mode-icon { width: 74px; height: 74px; }
+  .mode-card { padding: 18px 12px 16px; gap: 7px; }
+}
