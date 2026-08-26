@@ -1,0 +1,253 @@
+/* =========================================================
+   键指如飞 TypeQuest — 龟兔赛跑场景样式 (race.css)
+   蓝天 + 草地 + 双赛道（上：兔子 / 下：乌龟）+ 终点旗
+   角色与场景全部 CSS/SVG 绘制，零图片文件
+   ========================================================= */
+
+.scene-race {
+  background:
+    radial-gradient(120% 80% at 50% -10%, #bfe8ff 0%, #8fd3ff 38%, #6fc0f5 70%, #a7e0c8 100%);
+}
+
+.race-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  box-sizing: border-box;
+}
+
+.race-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.race-header .practice-level-tag { margin-left: 2px; }
+.race-header .practice-toggles { margin-left: auto; }
+
+/* ============ HUD ============ */
+.race-stats {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  flex: 0 0 auto;
+}
+.race-stats .stat {
+  min-width: 84px;
+  background: rgba(255, 255, 255, .82);
+  border: 2px solid rgba(16, 185, 129, .35);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, .08);
+}
+
+/* ============ 赛道 ============ */
+.race-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  margin: 2px 0 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #cdeeff 0%, #e8f8ff 46%, #d9f3c8 46%, #b6e29a 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .5), 0 8px 22px rgba(15, 23, 42, .12);
+}
+
+/* 终点旗（右侧格子杆） */
+.race-flag {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  width: 10px;
+  height: 100%;
+  background:
+    repeating-linear-gradient(0deg, #1f2937 0 12px, #fff 12px 24px);
+  box-shadow: -6px 0 0 -2px rgba(0,0,0,.08);
+}
+.race-flag::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 26px;
+  background:
+    conic-gradient(#111827 90deg, #fff 0 180deg, #111827 0 270deg, #fff 0);
+  background-size: 13px 13px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transform: perspective(40px) rotateY(-18deg);
+}
+
+/* 两条平行赛道 */
+.race-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 96px;
+}
+.race-lane.rabbit { top: 14px; }
+.race-lane.turtle { top: 120px; }
+/* 赛道分隔虚线 */
+.race-lane.rabbit::after,
+.race-lane.turtle::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 50%;
+  border-top: 3px dashed rgba(255, 255, 255, .7);
+}
+
+/* 选手（绝对定位，left 由 JS 设置） */
+.race-runner {
+  position: absolute;
+  bottom: 6px;
+  width: 76px;
+  height: 64px;
+  transition: left .28s cubic-bezier(.4, 1.3, .5, 1);
+  transform-origin: 50% 90%;
+}
+.race-runner svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 5px 4px rgba(0,0,0,.18)); }
+
+/* 乌龟动起来：轻微上下浮动 */
+.race-turtle.turtle-go { animation: turtleBob 1.1s ease-in-out infinite; }
+@keyframes turtleBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+/* 绊倒：左右晃 + 后仰 */
+.race-turtle.stumble { animation: turtleStumble .46s ease; }
+@keyframes turtleStumble {
+  0% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-6px) rotate(-12deg); }
+  55% { transform: translateX(5px) rotate(8deg); }
+  80% { transform: translateX(-2px) rotate(-3deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+
+/* 兔子冲刺：快速上下蹦 */
+.race-rabbit.sprinting { animation: rabbitHop .26s ease-in-out infinite; }
+@keyframes rabbitHop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+/* 兔子睡觉：缓慢呼吸 + Zzz */
+.race-rabbit.sleeping { animation: rabbitSleep 2.4s ease-in-out infinite; }
+@keyframes rabbitSleep {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(2px) rotate(2deg); }
+}
+.race-rabbit.sleeping::after {
+  content: 'Z z z';
+  position: absolute;
+  top: -18px;
+  left: 26px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #334155;
+  letter-spacing: 1px;
+  animation: zzz 1.6s ease-in-out infinite;
+}
+@keyframes zzz {
+  0% { opacity: 0; transform: translateY(6px) scale(.7); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.1); }
+}
+
+/* 赛道上的小脚印点缀（装饰） */
+.race-field .track-deco {
+  position: absolute;
+  font-size: 16px;
+  opacity: .35;
+  user-select: none;
+}
+
+/* ============ 位置读数 ============ */
+.race-pos-readout {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, .9);
+  border: 2px solid rgba(16, 185, 129, .4);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, .12);
+}
+.race-pos-readout b { color: #059669; }
+.race-pos-readout b + b, .race-pos-readout b ~ b { color: #db2777; }
+
+/* ============ 打字文字 ============ */
+.race-text {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 14px;
+  margin: 0 0 6px;
+  background: rgba(255, 255, 255, .9);
+  border: 2px solid rgba(16, 185, 129, .3);
+  border-radius: 14px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+}
+.rc-ch {
+  display: inline-block;
+  min-width: 14px;
+  text-align: center;
+  color: #475569;
+  padding: 0 1px;
+  border-radius: 6px;
+  transition: background .12s, color .12s, transform .12s;
+}
+.rc-ch.rc-space {
+  min-width: 22px;
+  background: rgba(148, 163, 184, .25);
+  border-radius: 4px;
+}
+.rc-ch.done { color: #16a34a; opacity: .55; }
+.rc-ch.cur {
+  color: #0f172a;
+  background: #fde68a;
+  transform: translateY(-2px) scale(1.12);
+  box-shadow: 0 2px 0 #f59e0b;
+}
+
+.race-hint {
+  flex: 0 0 auto;
+  text-align: center;
+  min-height: 20px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.race-kb { flex: 0 0 auto; }
+
+/* ============ 开场浮层 ============ */
+.race-ready {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, .34);
+  backdrop-filter: blur(2px);
+  z-index: 5;
+}
+.race-ready[hidden] { display: none; }

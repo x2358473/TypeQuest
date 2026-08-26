@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/monster.css">
   <link rel="stylesheet" href="css/pet.css">
+  <link rel="stylesheet" href="css/race.css">
 </head>
 <body>
   <div id="app">
@@ -272,6 +273,83 @@
       </div>
     </section>
 
+    <!-- ========== 场景：龟兔赛跑（迭代 6） ========== -->
+    <section id="scene-race" class="scene scene-race">
+      <div class="race-wrap">
+        <header class="race-header">
+          <button class="btn btn-ghost btn-back" type="button">← 返回菜单 (Esc)</button>
+          <h2 class="race-title">🐢🐰 龟兔赛跑 <span class="practice-level-tag" id="race-level-tag">L1</span></h2>
+          <div class="practice-toggles">
+            <label class="toggle"><input type="checkbox" id="rc-toggle-sound" checked><span>🔊 音效</span></label>
+            <label class="toggle"><input type="checkbox" id="rc-toggle-coach" checked><span>🎹 教练提示</span></label>
+          </div>
+        </header>
+
+        <div class="race-stats">
+          <div class="stat"><b id="rc-score">0</b><span>得分</span></div>
+          <div class="stat"><b id="rc-wpm">0</b><span>WPM</span></div>
+          <div class="stat stat-combo"><b id="rc-combo">0</b><span>连击</span></div>
+          <div class="stat"><b id="rc-pos">0%</b><span>你的位置</span></div>
+        </div>
+
+        <div class="race-field" id="race-field">
+          <div class="race-lane rabbit">
+            <div class="race-runner race-rabbit" id="race-rabbit">
+              <svg viewBox="0 0 90 70" aria-hidden="true">
+                <ellipse cx="60" cy="14" rx="7" ry="20" fill="#fff" stroke="#94a3b8" stroke-width="2" transform="rotate(12 60 14)"/>
+                <ellipse cx="72" cy="14" rx="7" ry="20" fill="#fff" stroke="#94a3b8" stroke-width="2" transform="rotate(-6 72 14)"/>
+                <ellipse cx="60" cy="14" rx="3" ry="13" fill="#fbcfe8" transform="rotate(12 60 14)"/>
+                <ellipse cx="72" cy="14" rx="3" ry="13" fill="#fbcfe8" transform="rotate(-6 72 14)"/>
+                <ellipse cx="46" cy="44" rx="24" ry="18" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="68" cy="34" r="13" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="72" cy="32" r="2.6" fill="#0f172a"/>
+                <circle cx="66" cy="38" r="2.6" fill="#f9a8d4"/>
+                <path d="M78 36 q5 1 6 -2" stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="40" cy="60" rx="8" ry="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                <ellipse cx="58" cy="60" rx="8" ry="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="22" cy="44" r="6" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="race-lane turtle">
+            <div class="race-runner race-turtle" id="race-turtle">
+              <svg viewBox="0 0 90 70" aria-hidden="true">
+                <ellipse cx="30" cy="56" rx="8" ry="4.5" fill="#0d9488"/>
+                <ellipse cx="58" cy="56" rx="8" ry="4.5" fill="#0d9488"/>
+                <ellipse cx="44" cy="50" rx="30" ry="20" fill="#10b981" stroke="#065f46" stroke-width="3"/>
+                <path d="M44 30 v40 M24 44 q20 -10 40 0 M30 60 q14 8 28 0" stroke="#0d9488" stroke-width="2" fill="none" opacity=".6"/>
+                <circle cx="74" cy="34" r="10" fill="#34d399" stroke="#065f46" stroke-width="2.5"/>
+                <circle cx="77" cy="32" r="3.2" fill="#0f172a"/>
+                <path d="M82 37 q4 1 5 -2" stroke="#065f46" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="race-flag"></div>
+          <div class="race-pos-readout" id="race-pos-readout">🐢 你 <b>0%</b>　　🐰 兔子 <b>0%</b></div>
+
+          <div class="race-ready" id="race-ready" hidden>
+            <div class="ready-card">
+              <h3>🐢🐰 龟兔赛跑</h3>
+              <p>你是慢吞吞的小乌龟，和一只爱睡觉的兔子比赛打字！</p>
+              <ul>
+                <li>🏁 打完 <b id="rc-ready-target">30</b> 个字符，乌龟就爬到终点赢啦</li>
+                <li>💤 兔子会猛冲一阵、然后呼呼大睡——它睡觉时正是你反超的好机会</li>
+                <li>🤕 打错字会绊倒：乌龟晃一下、兔子偷偷多跑一点</li>
+                <li>⌨️ 记住：稳和准，比快更重要！</li>
+              </ul>
+              <button class="btn btn-primary" id="btn-race-start" type="button">🚀 开始！（或按任意键）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="race-text" id="race-text"></div>
+        <p class="race-hint" id="race-hint"></p>
+        <div class="race-kb" id="race-kb"></div>
+      </div>
+    </section>
+
     <!-- ========== 场景：游戏（迭代 4-6 模式复用） ========== -->
     <section id="scene-game" class="scene scene-game">
       <div class="game-stage" id="game-stage"></div>
@@ -297,5 +375,6 @@
   <script src="js/modes/balloon.js"></script>
   <script src="js/modes/monster.js"></script>
   <script src="js/modes/pet.js"></script>
+  <script src="js/modes/race.js"></script>
 </body>
 </html>

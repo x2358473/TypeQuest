@@ -30,6 +30,14 @@
     practice: '自由练习'
   };
 
+  // 判负（completed=false）时的针对性鼓励，避免气球专属文案串味
+  var LOSE_HINT = {
+    balloon: '生命耗尽了——打得再稳一点，气球就不会溜走啦',
+    monster: '小屋被攻破了——再快一点，别让怪兽撞门！',
+    pet: '练习中断啦——下次把整词打完整就好',
+    race: '兔子先到终点啦——别急，稳准才跑得快！'
+  };
+
   /* ============ 渲染 ============ */
 
   /**
@@ -61,7 +69,7 @@
         '<p class="result-hint">' +
           (result.completed
             ? '3 星目标：WPM ' + window.TQ.engine.WPM_TARGET[result.difficulty] + ' 以上，准确率 95% 以上'
-            : '生命耗尽了——打得再稳一点，气球就不会溜走啦') +
+            : (LOSE_HINT[result.mode] || '再试一次，稳准胜过贪快！')) +
         '</p>' +
         '<div class="result-actions">' +
           '<button class="btn btn-primary" id="btn-retry" type="button">🔁 再来一次</button>' +

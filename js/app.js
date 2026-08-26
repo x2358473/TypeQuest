@@ -39,7 +39,7 @@
       id: 'race',
       name: '龟兔赛跑',
       desc: '和爱睡觉的兔子比赛打句子，记得：稳和准比快更重要！',
-      available: false,           // 迭代 6 开放
+      available: true,            // 迭代 6 已开放
       icon: raceIcon()
     }
   ];
