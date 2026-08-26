@@ -170,6 +170,9 @@
     levelInfo: levelInfo,
     phrases: phrases,
     HOME_KEYS: HOME_KEYS,
-    ALL_LETTERS: ALL_LETTERS
+    ALL_LETTERS: ALL_LETTERS,
+    SHORT_WORDS: SHORT_WORDS,
+    COMMON_WORDS: COMMON_WORDS,
+    SENTENCES: SENTENCES
   };
 })();

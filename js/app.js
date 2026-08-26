@@ -25,7 +25,7 @@
       id: 'monster',
       name: '小怪兽快跑',
       desc: '怪兽冲向小屋！打字击退它们，还要打败单词 Boss。',
-      available: false,           // 迭代 4 开放
+      available: true,            // 迭代 4 已开放
       icon: monsterIcon()
     },
     {

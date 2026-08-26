@@ -1,0 +1,366 @@
+/* ============================================================
+   键指如飞 TypeQuest — 小怪兽快跑场景样式（迭代 4）
+   夜色战场：紫色黄昏天空 + 月亮星星 + 左侧小屋 + 草地三步道
+   怪兽全部 CSS 绘制（身体/眼/嘴/角/腿/皇冠），零图片文件
+   ============================================================ */
+
+/* ---------- 场景骨架 ---------- */
+.scene-monster { position: relative; }
+
+.monster-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.monster-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.monster-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-monster);
+}
+
+/* ---------- HUD 指标条（复用全局 .stat/.heart） ---------- */
+.monster-stats {
+  display: flex;
+  gap: 12px;
+}
+
+/* ---------- 战场 ---------- */
+.monster-field {
+  flex: 1;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  background: linear-gradient(180deg, #312E81 0%, #4C1D95 42%, #6D28D9 72%, #8B5CF6 100%);
+}
+
+/* 月亮（右上） */
+.monster-field::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  right: 64px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #FDE68A;
+  box-shadow:
+    inset -11px -7px 0 rgba(217, 119, 6, .32),
+    0 0 26px rgba(253, 230, 138, .55);
+  pointer-events: none;
+}
+
+/* 星星（闪烁） */
+.monster-field::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 38%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: .85;
+  box-shadow:
+    64px 24px 0 #fff, -84px 14px 0 #fff,
+    148px 52px 0 rgba(255, 255, 255, .65),
+    236px 8px 0 #fff, 318px 58px 0 rgba(255, 255, 255, .5),
+    -170px 44px 0 rgba(255, 255, 255, .6),
+    402px 26px 0 #fff, 90px -6px 0 rgba(255, 255, 255, .7);
+  animation: mo-twinkle 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes mo-twinkle {
+  50% { opacity: .38; }
+}
+
+/* 草地（夜色深绿） */
+.monster-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  background: linear-gradient(180deg, #2F5D34, #1E3F23);
+  box-shadow: 0 -2px 0 rgba(167, 243, 208, .22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 撞门时场地红闪 + 小屋抖动 */
+.monster-field.hurt { animation: mo-field-hurt .45s ease; }
+@keyframes mo-field-hurt {
+  30% { box-shadow: inset 0 0 0 6px rgba(239, 68, 68, .5), var(--shadow-card); }
+}
+.monster-field.hurt .monster-house { animation: mo-house-shake .42s ease; }
+@keyframes mo-house-shake {
+  25% { transform: translateX(-7px) rotate(-2.2deg); }
+  55% { transform: translateX(6px) rotate(1.8deg); }
+}
+
+/* ---------- 小屋（SVG + 炊烟） ---------- */
+.monster-house {
+  position: absolute;
+  left: 12px;
+  bottom: 18px;
+  width: 118px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3));
+}
+.monster-house svg { display: block; width: 100%; height: auto; }
+
+.mh-smoke {
+  position: absolute;
+  left: 88px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, .55);
+  animation: mo-smoke 2.6s ease-out infinite;
+}
+.mh-smoke.s2 { animation-delay: .85s; left: 90px; }
+.mh-smoke.s3 { animation-delay: 1.7s; left: 86px; }
+@keyframes mo-smoke {
+  0%   { transform: translate(0, 0) scale(.5); opacity: 0; }
+  20%  { opacity: .8; }
+  100% { transform: translate(-14px, -34px) scale(1.7); opacity: 0; }
+}
+
+/* ---------- 怪兽 ---------- */
+.monster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  will-change: transform;
+  cursor: default;
+}
+
+/* 身体（三款体型微差异） */
+.m-inner {
+  position: relative;
+  width: 54px;
+  height: 48px;
+  background: var(--m-color);
+  box-shadow:
+    inset -5px -9px 12px rgba(0, 0, 0, .16),
+    0 5px 0 var(--m-dark);
+}
+.m-shape-1 { border-radius: 48% 48% 42% 42% / 58% 58% 40% 40%; }
+.m-shape-2 { border-radius: 30% 34% 26% 26% / 34% 38% 30% 30%; }
+.m-shape-3 { border-radius: 50% 50% 46% 46% / 46% 46% 52% 52%; }
+
+/* 走路：身体上下颠簸 + 微幅摇摆（JS 只动根元素 transform，互不冲突） */
+.m-walk { animation: mo-walk .5s ease-in-out infinite alternate; }
+@keyframes mo-walk {
+  from { transform: translateY(0) rotate(-1.6deg); }
+  to   { transform: translateY(-5px) rotate(1.6deg); }
+}
+
+/* 锁定中的怪兽：白色描边光圈脉冲（保留走路动画） */
+.monster.engaged { z-index: 4; }
+.monster.engaged .m-inner {
+  animation:
+    mo-walk .5s ease-in-out infinite alternate,
+    mo-glow 1s ease-in-out infinite;
+}
+@keyframes mo-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--m-color), 0 5px 0 var(--m-dark); }
+  50%      { box-shadow: 0 0 0 5px #fff, 0 0 0 11px var(--m-color), 0 5px 0 var(--m-dark); }
+}
+
+/* 眼睛 */
+.m-eye {
+  position: absolute;
+  top: 13px;
+  width: 11px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+}
+.m-eye.l { left: 11px; }
+.m-eye.r { right: 11px; }
+.m-eye::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  background: #1E293B;
+  border-radius: 50%;
+}
+
+/* 嘴（两颗小白牙） */
+.m-mouth {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 8px;
+  background: var(--m-dark);
+  border-radius: 0 0 9px 9px;
+}
+.m-mouth::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  box-shadow: 8px 0 0 #fff;
+}
+
+/* 角（普通怪兽） */
+.m-horn {
+  position: absolute;
+  top: -8px;
+  width: 10px;
+  height: 14px;
+  background: var(--m-dark);
+  border-radius: 50% 50% 0 0;
+}
+.m-horn.l { left: 9px; transform: rotate(-15deg); }
+.m-horn.r { right: 9px; transform: rotate(15deg); }
+
+/* 小短腿 */
+.m-leg {
+  position: absolute;
+  bottom: -8px;
+  width: 9px;
+  height: 10px;
+  background: var(--m-dark);
+  border-radius: 0 0 4px 4px;
+}
+.m-leg.l { left: 12px; }
+.m-leg.r { right: 12px; }
+
+/* ---------- Boss 怪兽（大一号 + 皇冠） ---------- */
+.monster.boss .m-inner { width: 78px; height: 66px; }
+.monster.boss .m-eye { width: 15px; height: 16px; top: 20px; }
+.monster.boss .m-eye.l { left: 15px; }
+.monster.boss .m-eye.r { right: 15px; }
+.monster.boss .m-eye::after { width: 7px; height: 7px; left: 4px; top: 5px; }
+.monster.boss .m-mouth { width: 28px; height: 10px; bottom: 12px; }
+.monster.boss .m-mouth::after { width: 6px; height: 6px; left: 4px; box-shadow: 12px 0 0 #fff; }
+.monster.boss .m-leg { width: 13px; height: 12px; bottom: -10px; }
+.monster.boss .m-leg.l { left: 17px; }
+.monster.boss .m-leg.r { right: 17px; }
+
+/* 皇冠 */
+.m-crown {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 14px;
+  background: linear-gradient(#FDE68A, #F59E0B);
+  clip-path: polygon(0 100%, 0 28%, 25% 62%, 50% 0, 75% 62%, 100% 28%, 100% 100%);
+}
+
+/* ---------- 怪兽头顶的字母/单词 ---------- */
+.monster-token {
+  position: absolute;
+  left: 50%;
+  top: -38px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  white-space: nowrap;
+  font-family: "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .55);
+  transition: opacity .2s ease;
+}
+.monster.boss .monster-token { font-size: 25px; top: -46px; }
+
+.mt-ch {
+  padding: 0 1px;
+  border-radius: 4px;
+  transition: opacity .12s ease, background .12s ease;
+}
+.mt-ch.done { opacity: .42; }
+.mt-ch.cur {
+  background: #fff;
+  color: var(--m-dark);
+  text-shadow: none;
+  padding: 0 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+.mt-ch.mt-space {
+  font-size: .68em;
+  opacity: .85;
+  align-self: center;
+}
+
+/* ---------- 击退 / 撞门动画 ---------- */
+/* 击退：怪兽翻倒淡出（作用在 m-inner，避免覆盖 JS 的根 transform） */
+.monster.down .m-inner { animation: mo-fall .5s ease-in forwards; }
+@keyframes mo-fall {
+  30%  { transform: translateY(-13px) rotate(-26deg); }
+  100% { transform: translateY(7px) rotate(88deg); opacity: 0; }
+}
+.monster.down .monster-token { opacity: 0; }
+
+/* 撞门：怪兽缩扁弹开 */
+.monster.hit .m-inner { animation: mo-bang .38s ease-in forwards; }
+@keyframes mo-bang {
+  40%  { transform: scale(1.15, .82); }
+  100% { transform: scale(.2) rotate(22deg); opacity: 0; }
+}
+.monster.hit .monster-token { opacity: 0; }
+
+/* ---------- 开场说明浮层（复用 game.css 的 .balloon-ready/.ready-card） ---------- */
+.monster-ready {
+  background: rgba(30, 27, 75, .62);
+}
+.monster-ready .ready-card h3 { color: var(--c-monster); }
+.monster-ready .ready-card ul {
+  background: var(--c-monster-soft);
+}
+.monster-ready .ready-card li b { color: var(--c-monster); }
+
+/* ---------- 指法提示行 / 键盘 ---------- */
+.monster-hint {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  text-align: center;
+}
+
+.monster-kb { max-width: 720px; margin: 0 auto; width: 100%; }
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 960px) {
+  .monster-stats { flex-wrap: wrap; }
+}
+
+@media (max-height: 720px) {
+  .monster-field { min-height: 170px; }
+  .monster-token { font-size: 18px; top: -33px; }
+  .monster.boss .monster-token { font-size: 21px; top: -40px; }
+  .m-inner { width: 46px; height: 41px; }
+  .monster.boss .m-inner { width: 66px; height: 56px; }
+}
