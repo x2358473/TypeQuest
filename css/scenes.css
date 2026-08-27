@@ -446,6 +446,7 @@
   z-index: 10;
   animation: scene-in .25s ease both;
 }
+.practice-summary[hidden] { display: none; }   /* 覆盖 display:grid，使 hidden 属性生效 */
 
 .summary-card {
   background: var(--c-card);
