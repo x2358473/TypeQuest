@@ -3,7 +3,13 @@
 > 给 10–12 岁小学生的键盘打字训练游戏 —— 四种游戏玩法 + 共享指法教练 + 真实 WPM / 准确率指标。
 > **纯离线、零依赖、零网络**：双击 `index.html` 即玩，拷进 U 盘也能用。
 
-[🇺🇸 English README](./README_EN.md)
+<p align="center">
+  <a href="https://wingwangsz.github.io/TypeQuest/"><img alt="▶ 在线试玩" src="https://img.shields.io/badge/%E2%96%B6%20%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-00C853?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+  &nbsp;&nbsp;
+  <a href="./README_EN.md"><img alt="English README" src="https://img.shields.io/badge/English%20README-1f6feb?style=for-the-badge"></a>
+</p>
+
+> 📘 [家长使用说明](./docs/parent-guide.html)
 
 ---
 

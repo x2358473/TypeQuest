@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>键指如飞 TypeQuest · 家长使用说明</title>
+<style>
+  :root{
+    --green:#09B83E; --green-d:#078a2f; --blue:#2b7fff; --blue-d:#1c5fd6;
+    --orange:#ff8a3d; --purple:#8b5cf6; --ink:#1f2937; --muted:#6b7280;
+    --bg:#f5faf6; --card:#ffffff; --line:#e4eef0; --radius:18px;
+    --shadow:0 6px 22px rgba(9,184,62,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7; padding-bottom:64px;
+  }
+  a{color:var(--blue); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:880px; margin:0 auto; padding:0 18px}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(135deg,var(--green) 0%,#1fc463 55%,var(--blue) 100%);
+    color:#fff; padding:46px 22px 40px; text-align:center; border-radius:0 0 28px 28px;
+  }
+  .hero h1{font-size:30px; letter-spacing:.5px}
+  .hero p{margin-top:10px; font-size:16px; opacity:.95}
+  .hero .cta{
+    display:inline-block; margin-top:20px; background:#fff; color:var(--green-d);
+    font-weight:700; padding:12px 22px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+
+  /* Section */
+  section{margin-top:34px}
+  .sec-title{display:flex; align-items:center; gap:10px; font-size:21px; margin-bottom:14px; color:var(--green-d)}
+  .sec-title .dot{width:12px; height:12px; border-radius:50%; background:var(--green)}
+
+  /* Card */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; box-shadow:var(--shadow)}
+  .grid{display:grid; gap:14px}
+  @media(min-width:640px){ .grid-2{grid-template-columns:1fr 1fr} .grid-4{grid-template-columns:1fr 1fr} }
+
+  /* Mode card */
+  .mode{display:flex; gap:14px; align-items:flex-start}
+  .mode .ico{flex:0 0 52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:28px; color:#fff}
+  .mode h3{font-size:17px; margin-bottom:4px}
+  .mode .focus{color:var(--muted); font-size:13px}
+  .mode ul{margin:8px 0 0 18px; font-size:14px; color:#374151}
+  .i1{background:var(--orange)} .i2{background:var(--purple)}
+  .i3{background:var(--blue)} .i4{background:var(--green)}
+
+  /* Steps */
+  .steps{counter-reset:s; padding:0; list-style:none}
+  .steps li{position:relative; padding:12px 14px 12px 52px; margin-bottom:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px}
+  .steps li::before{counter-increment:s; content:counter(s); position:absolute; left:14px; top:50%;
+    transform:translateY(-50%); width:26px; height:26px; border-radius:50%; background:var(--green);
+    color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px}
+
+  /* Difficulty ladder */
+  .ladder{display:flex; flex-direction:column; gap:8px}
+  .rung{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line);
+    border-radius:12px; padding:10px 14px}
+  .rung .lv{flex:0 0 64px; font-weight:700; color:#fff; text-align:center; border-radius:8px; padding:4px 0}
+  .rung .d{font-size:14px}
+  .lv1{background:#9ca3af} .lv2{background:#22c55e} .lv3{background:#2b7fff}
+  .lv4{background:#8b5cf6} .lv5{background:#ef4444}
+
+  /* Keyboard diagram */
+  .kb{background:#0f172a; border-radius:14px; padding:18px; overflow-x:auto}
+  .kb .row{display:flex; gap:6px; justify-content:center; margin:6px 0}
+  .kb .key{width:42px; height:42px; border-radius:7px; display:grid; place-items:center;
+    font-size:13px; font-weight:600; color:#0f172a; background:#e2e8f0}
+  .kb .key small{font-size:9px; color:#475569; font-weight:500}
+  .lhl{background:#fca5a5} .lhr{background:#93c5fd} .rhr{background:#86efac} .rhl{background:#fcd34d}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:13px; color:#374151}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .sw{width:14px; height:14px; border-radius:4px; display:inline-block}
+
+  /* Tip / note */
+  .tip{background:#fff7ed; border:1px solid #fed7aa; border-left:5px solid var(--orange);
+    border-radius:12px; padding:14px 16px; margin-top:14px; font-size:14px}
+  .tip b{color:var(--orange)}
+  .note{background:#eff6ff; border:1px solid #bfdbfe; border-left:5px solid var(--blue);
+    border-radius:12px; padding:14px 16px; margin-top:14px; font-size:14px}
+
+  /* FAQ */
+  .faq details{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:10px}
+  .faq summary{font-weight:600; cursor:pointer; list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::before{content:"❓ "; }
+  .faq p{margin-top:8px; font-size:14px; color:#374151}
+
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:40px}
+  .badge{display:inline-block; background:#e7f9ee; color:var(--green-d); border-radius:999px;
+    padding:4px 12px; font-size:13px; font-weight:600; margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>🎮 键指如飞 TypeQuest</h1>
+  <p>给 10–12 岁孩子的键盘打字训练游戏 · 家长使用说明</p>
+  <a class="cta" href="https://wingwangsz.github.io/TypeQuest/">▶ 在线试玩（免下载）</a>
+</header>
+
+<div class="wrap">
+
+  <!-- 这是什么 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>这是什么？</div>
+    <div class="card">
+      <p><b>键指如飞 TypeQuest</b> 是一款把打字练习变成小游戏的网页应用，专为小学高年级孩子设计。它把枯燥的"背键位"包装成四种好玩的模式，并在过程中实时教孩子<b>正确的指法</b>（哪个手指按哪个键），而不是"二指禅"。</p>
+      <p style="margin-top:10px">全部在浏览器里运行，<b>不需要联网、不收集任何数据、不弹广告</b>。孩子练什么、练多久，数据只存在这台设备本地。</p>
+    </div>
+  </section>
+
+  <!-- 怎么开始 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>怎么开始？</div>
+    <ol class="steps">
+      <li><b>在线玩（最简单）</b>：用电脑或平板浏览器打开
+        <a href="https://wingwangsz.github.io/TypeQuest/">wingwangsz.github.io/TypeQuest</a>，
+        点一下就能玩，无需安装任何东西。</li>
+      <li><b>下载离线版</b>：把整个项目文件夹拷到电脑 / U 盘，双击里面的
+        <code>index.html</code> 即可，断网也能玩，方便在学校或没有网络的环境使用。</li>
+      <li><b>手机能玩吗？</b>：游戏按键盘操作设计，建议用带实体键盘的设备（笔记本、台式机）体验最佳。</li>
+    </ol>
+  </section>
+
+  <!-- 四种模式 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>四种游戏模式</div>
+    <div class="grid grid-2">
+      <div class="card mode">
+        <div class="ico i1">🎈</div>
+        <div>
+          <h3>打气球</h3>
+          <div class="focus">练习重点：字母键位反应</div>
+          <ul>
+            <li>字母气球从天上飘下来</li>
+            <li>按对对应的键就能击破它</li>
+            <li>适合刚开始认识键盘的孩子</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="ico i2">👾</div>
+        <div>
+          <h3>小怪兽快跑</h3>
+          <div class="focus">练习重点：键位 + 完整单词</div>
+          <ul>
+            <li>打字击退步步逼近的小怪兽</li>
+            <li>关底 Boss 需要打完整单词才能击败</li>
+            <li>培养连续、完整的输入习惯</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="ico i3">🐣</div>
+        <div>
+          <h3>喂养小宠物</h3>
+          <div class="focus">练习重点：单词拼写</div>
+          <ul>
+            <li>打对单词就能喂食宠物</li>
+            <li>宠物从蛋逐步孵化、进化成成兽</li>
+            <li>用"养宠物"的成就感驱动练习</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="ico i4">🐢</div>
+        <div>
+          <h3>龟兔赛跑</h3>
+          <div class="focus">练习重点：短句流畅打字</div>
+          <ul>
+            <li>和兔子比赛打短句，看谁先到终点</li>
+            <li>打错会绊倒减速，打对加速冲刺</li>
+            <li>最高阶，训练整句连贯输入</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="tip">💡 <b>建议顺序</b>：从「打气球」认识键位 → 「小怪兽」练单词 → 「喂养宠物」巩固拼写 → 「龟兔赛跑」挑战整句。难度循序渐进，孩子不容易受挫。</div>
+  </section>
+
+  <!-- 难度 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>五级难度（全局联动）</div>
+    <div class="card">
+      <p style="font-size:14px;color:#374151;margin-bottom:12px">游戏右上角可切换难度，<b>所有模式共用同一档难度</b>。建议从 L1 开始，孩子熟练后再往上调。</p>
+      <div class="ladder">
+        <div class="rung"><div class="lv lv1">L1</div><div class="d">主键位字母（ASDF JKL 等"Home Row"）</div></div>
+        <div class="rung"><div class="lv lv2">L2</div><div class="d">全键盘 26 个字母</div></div>
+        <div class="rung"><div class="lv lv3">L3</div><div class="d">短单词（3–4 字母）</div></div>
+        <div class="rung"><div class="lv lv4">L4</div><div class="d">常用单词（5–8 字母）</div></div>
+        <div class="rung"><div class="lv lv5">L5</div><div class="d">短句（完整句子连贯输入）</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指法教练 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>指法教练（核心亮点）</div>
+    <div class="card">
+      <p style="font-size:14px;color:#374151">游戏会自动<b>高亮当前要按的键</b>，并提示"用哪根手指"。下图是标准指法分区示意——左手管左边、右手管右边，每根手指各守一排。从小按正确指法练，受益一辈子。</p>
+      <div class="kb">
+        <div class="row">
+          <div class="key lhl">Q<small>左小</small></div><div class="key lhl">W<small>左无名</small></div><div class="key lhl">E<small>左中</small></div><div class="key lhl">R<small>左食</small></div>
+          <div class="key lhr">T<small>左食</small></div><div class="key rhr">Y<small>右食</small></div><div class="key rhr">U<small>右食</small></div>
+          <div class="key rhl">I<small>右中</small></div><div class="key rhl">O<small>右无名</small></div><div class="key rhl">P<small>右小</small></div>
+        </div>
+        <div class="row">
+          <div class="key lhl">A<small>左小</small></div><div class="key lhl">S<small>左无名</small></div><div class="key lhl">D<small>左中</small></div><div class="key lhl">F<small>左食</small></div>
+          <div class="key lhr">G<small>左食</small></div><div class="key rhr">H<small>右食</small></div><div class="key rhr">J<small>右食</small></div>
+          <div class="key rhl">K<small>右中</small></div><div class="key rhl">L<small>右无名</small></div>
+        </div>
+        <div class="row">
+          <div class="key lhl">Z<small>左小</small></div><div class="key lhl">X<small>左无名</small></div><div class="key lhl">C<small>左中</small></div><div class="key lhl">V<small>左食</small></div>
+          <div class="key lhr">B<small>左食</small></div><div class="key rhr">N<small>右食</small></div><div class="key rhr">M<small>右食</small></div>
+          <div class="key rhl">,<small>右无名</small></div><div class="key rhl">.<small>右小</small></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:#fca5a5"></i>左手区域</span>
+        <span><i class="sw" style="background:#93c5fd"></i>左手食指延展</span>
+        <span><i class="sw" style="background:#86efac"></i>右手食指延展</span>
+        <span><i class="sw" style="background:#fcd34d"></i>右手区域</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 家长面板 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>家长面板：孩子在练什么？</div>
+    <div class="card">
+      <p style="font-size:14px;color:#374151"><b>长按主菜单约 1.5 秒</b>即可进入家长面板（这是故意设的"防误触"入口，孩子一般不会误进）。在里面可以查看：</p>
+      <ul style="margin:10px 0 0 20px;font-size:14px;color:#374151">
+        <li><b>累计练习时长</b>与局数——了解孩子投入了多少</li>
+        <li><b>WPM 趋势</b>（Words Per Minute，每分钟打字数）——看速度是否稳步提升</li>
+        <li><b>成就墙</b>——4 枚徽章的解锁情况，作为鼓励话题</li>
+        <li>各模式、各难度的<b>星级记录</b>——知道薄弱项在哪</li>
+      </ul>
+      <div class="note">🔒 面板不含任何联网功能，数据全部存在本机浏览器，不上传、不共享。</div>
+    </div>
+  </section>
+
+  <!-- 护眼与时长 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>给家长的几点建议</div>
+    <div class="card">
+      <ul style="margin-left:18px;font-size:14px;color:#374151">
+        <li><b>每次 15–20 分钟</b>为宜，中间起来活动、看看远处，保护视力与手腕。</li>
+        <li>把"进步"当奖励：比起"快不快"，更夸"指法对不对、坚持了几天"。</li>
+        <li>初期允许慢——正确的指法习惯比一时的速度重要得多。</li>
+        <li>和孩子一起看家长面板的 WPM 曲线，把练习变成亲子小目标。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <div class="sec-title"><span class="dot"></span>常见问题</div>
+    <details>
+      <summary>孩子不会打字，能直接玩吗？</summary>
+      <p>可以。从 L1「打气球」开始，游戏会一步步高亮要按的键并提示手指，零基础也能上手。家长只要在旁边陪前两回，帮孩子认一下键盘分区即可。</p>
+    </details>
+    <details>
+      <summary>需要付费或注册账号吗？</summary>
+      <p>不需要。游戏完全免费、无需注册、无内购、无广告。所有进度只存在本地浏览器里。</p>
+    </details>
+    <details>
+      <summary>换一台电脑，进度会丢吗？</summary>
+      <p>会，因为存档在"这台设备"的浏览器里。如果想保留进度，建议固定在一台常用设备上玩；或使用能同步浏览器数据的环境。</p>
+    </details>
+    <details>
+      <summary>为什么长按才进家长面板？</summary>
+      <p>这是有意为之——避免孩子在玩耍时误触进入。长按约 1.5 秒是给家长的"暗门"。</p>
+    </details>
+  </section>
+
+  <footer>
+    <div class="badge">键指如飞 TypeQuest</div>
+    <div>纯离线 · 零依赖 · 守护孩子正确指法 · <a href="https://github.com/wingwangsz/TypeQuest">GitHub 开源</a></div>
+  </footer>
+
+</div>
+</body>
+</html>

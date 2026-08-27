@@ -3,7 +3,13 @@
 > A keyboard typing trainer for kids aged 10–12 — four game modes + a shared finger-coach + real WPM / accuracy.
 > **Fully offline, zero-dependency, zero-network**: just double-click `index.html` to play. Works from a USB drive too.
 
-[🇨🇳 中文 README](./README.md)
+<p align="center">
+  <a href="https://wingwangsz.github.io/TypeQuest/"><img alt="▶ Play Online" src="https://img.shields.io/badge/%E2%96%B6%20Play%20Online-00C853?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+  &nbsp;&nbsp;
+  <a href="./README.md"><img alt="中文 README" src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87%20README-1f6feb?style=for-the-badge"></a>
+</p>
+
+> 📘 [家长使用说明 (中文)](./docs/parent-guide.html)
 
 ---
 
