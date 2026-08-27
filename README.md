@@ -54,3 +54,13 @@
 - **三浏览器兼容性审计**：`tests/browser-compat.md`（Chromium 实测 + Safari/Firefox 代码层兼容）
 
 > 运行测试需 Node.js（任意版本），无需安装任何依赖。
+
+## 分发
+
+整个项目可离线运行，分发时只需**可玩子集**：
+
+```bash
+zip -r TypeQuest-offline.zip index.html css js README.md
+```
+
+解压后双击 `index.html` 即玩，无需服务器、无需联网。`.libra/`、`docs/`、`tests/` 等仓库内部文件无需分发。
