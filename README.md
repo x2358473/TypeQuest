@@ -1,12 +1,23 @@
-# 键指如飞 TypeQuest
+# 键指如飞 TypeQuest 🎮
 
-给 10-12 岁小学生的键盘打字训练游戏——四种游戏玩法 + 共享指法教练 + 真实 WPM/准确率指标。
+> 给 10–12 岁小学生的键盘打字训练游戏 —— 四种游戏玩法 + 共享指法教练 + 真实 WPM / 准确率指标。
+> **纯离线、零依赖、零网络**：双击 `index.html` 即玩，拷进 U 盘也能用。
 
-## 怎么玩
+[🇺🇸 English README](./README_EN.md)
 
-**双击 `index.html`** 即可开始。无需安装、无需联网、无需服务器。
+---
 
-## 游戏模式
+## ✨ 特性
+
+- 🎯 **四种游戏模式**：打气球 / 小怪兽快跑 / 喂养小宠物 / 龟兔赛跑，覆盖字母 → 单词 → 短句的完整练习梯度
+- 🧑‍🏫 **共享指法教练**：实时高亮目标键 + 手指分区提示，零基础也能练对指法
+- 📊 **真实数据**：实时 WPM（每分钟字数）、准确率、连击统计，每个段落独立计时
+- 🏅 **成就系统**：4 枚徽章激励持续练习
+- 👨‍👩‍👧 **家长面板**：长按主菜单进入，查看练习时长、WPM 趋势与成就墙
+- 🌐 **跨浏览器**：兼容 Chrome / Edge / Safari / Firefox
+- 📦 **零依赖**：纯 HTML / CSS / JS；图形用 SVG 绘制、音效用 Web Audio 合成，无图片、无音频文件
+
+## 🎮 游戏模式
 
 | 模式 | 玩法 | 练习重点 |
 |------|------|---------|
@@ -15,52 +26,53 @@
 | 🐣 喂养小宠物 | 打对单词喂食，宠物孵化进化 | 单词拼写 |
 | 🐢 龟兔赛跑 | 与兔子赛跑打短句，打错绊倒减速 | 句子流打字 |
 
-五级难度全局联动：L1 主键位 → L2 全字母 → L3 短单词 → L4 常用词 → L5 短句。
+**五级难度全局联动**：L1 主键位 → L2 全字母 → L3 短单词 → L4 常用词 → L5 短句。
 
-## 技术特点
+## 🚀 怎么玩
 
-- 纯 HTML/CSS/JS，零框架、零依赖、零网络请求
-- 图形全部 SVG 程序绘制，音效 Web Audio 合成——整个目录拷到 U 盘也能玩
-- 进度保存在浏览器 localStorage，关浏览器不丢
-- 兼容 Chrome / Safari / Firefox / Edge
+**方式一：直接打开**
+双击项目里的 `index.html` 即可开始，无需安装、无需联网、无需服务器。
 
-## 项目结构
-
-```
-├── index.html            入口
-├── css/                  样式（base 全局 / scenes 场景）
-├── js/                   逻辑（app 场景管理 / storage 存档 / modes 游戏模式）
-├── docs/                 需求文档 · 设计文档 · iterations/ 迭代记录
-└── tests/                测试清单与单元测试
+**方式二：克隆仓库**
+```bash
+git clone https://github.com/wingwangsz/TypeQuest.git
+cd TypeQuest
+# 双击 index.html
 ```
 
-版本管理使用 [libra](https://github.com/libra-tools/libra)，每轮迭代的决策与验证记录见 `docs/iterations/`。
+## 🧩 项目结构
 
-## 开发状态（全部完成 ✓）
+```
+├── index.html              入口
+├── css/                    样式（base 全局 / scenes 场景 / 各模式）
+├── js/                     逻辑（app 场景管理 / storage 存档 / modes 游戏模式）
+├── docs/                   需求文档与迭代记录
+├── tests/                  单元测试与验收清单
+├── README.md               中文文档（本文件）
+└── README_EN.md            英文文档
+```
 
-- [x] 迭代 1：项目骨架 + 主菜单
-- [x] 迭代 2：共享层（指法键盘 / 词库 / 音效 / 游戏循环）
-- [x] 迭代 3：打气球
-- [x] 迭代 4：小怪兽快跑
-- [x] 迭代 5：喂养小宠物
-- [x] 迭代 6：龟兔赛跑
-- [x] 迭代 7：成就 + 家长面板
-- [x] 迭代 8：单元测试（102 项全过）+ 手动验收清单 + 三浏览器兼容性审计 + README
+## 🛠 技术特点
 
-## 测试与验收
+- 纯 HTML / CSS / JS，**零框架、零依赖、零网络请求**
+- 图形全部 SVG 程序绘制，音效 Web Audio 合成 —— 整个目录拷走也能玩
+- 进度保存在浏览器 `localStorage`，关闭浏览器不丢（含内存降级）
+- 普通 `<script>` 串联加载（非 ES modules），保证 `file://` 直开可用
 
-- **单元测试**：`node tests/run.js` → PASS 102 / FAIL 0（覆盖词库 / 计分 / 关卡配置 / 存档 / 成就）
-- **手动验收清单**：`tests/manual-checklist.md`（对照需求 §9 六条验收标准）
-- **三浏览器兼容性审计**：`tests/browser-compat.md`（Chromium 实测 + Safari/Firefox 代码层兼容）
-
-> 运行测试需 Node.js（任意版本），无需安装任何依赖。
-
-## 分发
-
-整个项目可离线运行，分发时只需**可玩子集**：
+## 🧪 测试与验收
 
 ```bash
-zip -r TypeQuest-offline.zip index.html css js README.md
+node tests/run.js   # 单元测试：PASS 102 / FAIL 0（覆盖词库 / 计分 / 关卡 / 存档 / 成就）
 ```
 
-解压后双击 `index.html` 即玩，无需服务器、无需联网。`.libra/`、`docs/`、`tests/` 等仓库内部文件无需分发。
+验收清单与三浏览器兼容性审计见 `tests/manual-checklist.md` 与 `tests/browser-compat.md`。
+
+## 🤝 贡献
+
+欢迎 Issue 与 PR！本地预览只需克隆后双击 `index.html`，无需任何构建步骤。
+
+> 本项目开发期使用 [libra](https://github.com/libra-tools/libra)（与 git 完全兼容的 AI 原生版本控制系统）管理版本与迭代上下文；在 GitHub 上它是一个标准 git 仓库，贡献者直接用 git 参与即可。
+
+## 📄 许可证
+
+[MIT License](./LICENSE) © 2026 hyman wang
