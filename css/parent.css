@@ -74,7 +74,14 @@
 }
 .wpm-bar-val { font-size: 11px; color: var(--c-ink-soft); font-weight: 600; }
 
-/* 菜单成就区 */
-.menu-ach { margin-top: 22px; }
+/* 菜单成就区：固定在右侧，与左侧游戏卡片用分隔线+间隙隔开 */
+.menu-ach {
+  flex: 0 0 280px;
+  margin-top: 0;
+  padding-left: 32px;
+  border-left: 1.5px dashed rgba(100, 116, 139, .28);
+  display: flex;
+  flex-direction: column;
+}
 .menu-ach-title { font-size: 16px; color: var(--c-ink); margin-bottom: 12px; }
 .scene-menu .menu-main { overflow-y: auto; }

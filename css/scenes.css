@@ -36,7 +36,7 @@
   font-weight: 600;
 }
 
-.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 
 .offline-badge {
   display: inline-flex;
@@ -56,10 +56,12 @@
   min-height: 0;
   display: flex;
   align-items: stretch;
+  gap: 40px;                 /* 与右侧成就区保留间隙 */
 }
 
 .mode-grid {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
@@ -259,10 +261,24 @@
   letter-spacing: .5px;
 }
 
-/* ---------- 窄屏适配（笔记本小窗口） ---------- */
-@media (max-width: 960px) {
+/* ---------- 响应式：游戏卡片与成就区布局 ---------- */
+/* 中等屏：4 个游戏按钮改为 2x2，成就区仍在右侧 */
+@media (max-width: 1080px) {
   .mode-grid { grid-template-columns: repeat(2, 1fr); }
   #app { overflow-y: auto; }
+}
+
+/* 窄屏：卡片 2x2，成就区移到下方并占满宽度 */
+@media (max-width: 760px) {
+  .menu-main { flex-direction: column; gap: 24px; }
+  .menu-ach {
+    flex: none;
+    border-left: none;
+    padding-left: 0;
+    border-top: 1.5px dashed rgba(100, 116, 139, .28);
+    padding-top: 20px;
+  }
+  .mode-grid { grid-template-columns: repeat(2, 1fr); }
   .difficulty-hint { display: none; }
 }
 
