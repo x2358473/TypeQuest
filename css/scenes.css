@@ -175,21 +175,6 @@
   color: var(--c-star);
 }
 
-/* 开发中角标 */
-.coming-badge {
-  position: absolute;
-  top: 14px;
-  right: -34px;
-  transform: rotate(38deg);
-  background: rgba(100, 116, 139, .85);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 4px 38px;
-  pointer-events: none;
-}
-
 /* ---------- 底部难度栏 ---------- */
 .menu-footer {
   padding-top: 20px;

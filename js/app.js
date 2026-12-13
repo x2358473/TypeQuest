@@ -18,28 +18,24 @@
       id: 'balloon',
       name: '打气球',
       desc: '字母气球飘下来啦，快按对按键把它们打爆！',
-      available: true,            // 迭代 3 已开放
       icon: balloonIcon()
     },
     {
       id: 'monster',
       name: '小怪兽快跑',
       desc: '怪兽冲向小屋！打字击退它们，还要打败单词 Boss。',
-      available: true,            // 迭代 4 已开放
       icon: monsterIcon()
     },
     {
       id: 'pet',
       name: '喂养小宠物',
       desc: '打对一个单词才能喂食，看着它从蛋里孵出来长大！',
-      available: true,            // 迭代 5 已开放
       icon: petIcon()
     },
     {
       id: 'race',
       name: '龟兔赛跑',
       desc: '和爱睡觉的兔子比赛打句子，记得：稳和准比快更重要！',
-      available: true,            // 迭代 6 已开放
       icon: raceIcon()
     }
   ];
@@ -54,20 +50,54 @@
   ];
 
   /* ============ 场景管理器 ============ */
+  // scenes[name] = { el, hooks }
+  // hooks 可选：onLeave（离开前收尾）/ onEnter（进入后初始化）/
+  //            onHide（页面切到后台）/ onShow（切回前台）—— FIX-008 / FIX-007
   var scenes = {};
   var currentScene = null;
 
-  function registerScene(name, el) {
-    scenes[name] = el;
+  function registerScene(name, el, hooks) {
+    scenes[name] = { el: el, hooks: hooks || {} };
   }
 
   function showScene(name) {
     if (!scenes[name]) return;
+
+    // 先让旧场景收尾：否则它的 rAF / 定时器会继续跑，
+    // 迟到触发的 endGame() 会把结算页盖到新场景上（FIX-008）
+    var prev = currentScene ? scenes[currentScene] : null;
+    if (prev && currentScene !== name && typeof prev.hooks.onLeave === 'function') {
+      try {
+        prev.hooks.onLeave();
+      } catch (e) {
+        // 收尾异常不应阻断场景切换
+        if (window.console && console.warn) console.warn('[scene] onLeave 失败', name, e);
+      }
+    }
+
     Object.keys(scenes).forEach(function (k) {
-      scenes[k].classList.toggle('is-active', k === name);
+      scenes[k].el.classList.toggle('is-active', k === name);
     });
     currentScene = name;
+
+    var next = scenes[name];
+    if (typeof next.hooks.onEnter === 'function') next.hooks.onEnter();
   }
+
+  /**
+   * 可见性变化分发：把 pause/resume 交给当前场景处理 —— FIX-007
+   * 抽成独立函数，便于自动化测试直接调用（`document.hidden` 无法在测试里伪造）
+   */
+  function notifyVisibility(hidden) {
+    if (!currentScene) return;
+    var hooks = scenes[currentScene].hooks || {};
+    var fn = hidden ? hooks.onHide : hooks.onShow;
+    if (typeof fn === 'function') fn();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    notifyVisibility(document.hidden);
+  });
 
   /* ============ DOM 引用 ============ */
   var elModeGrid = document.getElementById('mode-grid');
@@ -90,7 +120,6 @@
       if (modeSave) modeSave.stars.forEach(function (s) { totalStars += s; });
 
       card.innerHTML =
-        (mode.available ? '' : '<span class="coming-badge">开发中</span>') +
         '<span class="mode-icon">' + mode.icon + '</span>' +
         '<span class="mode-name">' + mode.name + '</span>' +
         '<span class="mode-desc">' + mode.desc + '</span>' +
@@ -106,18 +135,15 @@
       starsEl.innerHTML = starSvg(cur);
 
       card.addEventListener('click', function () {
-        if (mode.available && window.TQ.game) {
-          window.TQ.game.start(mode.id);      // 迭代 3+ 由游戏模块提供
-        } else {
-          var eta = { balloon: '第 3 轮', monster: '第 4 轮', pet: '第 5 轮', race: '第 6 轮' }[mode.id];
-          showToast('「' + mode.name + '」还在制作中，' + eta + '迭代后开放！');
-        }
+        // 模式由各自脚本注册到 TQ.game（modes/*.js 末尾）
+        if (window.TQ.game) window.TQ.game.start(mode.id);
+        else showToast('「' + mode.name + '」加载失败，请刷新页面');
       });
 
       elModeGrid.appendChild(card);
-      });
-      renderAchievementsWall(save);
-    }
+    });
+    renderAchievementsWall(save);
+  }
 
   /* ============ 渲染：成就墙（迭代 7） ============ */
   function renderAchievementsWall(save) {
@@ -218,8 +244,11 @@
 
   /* ============ 启动 ============ */
   function init() {
+    // 音效开关：把存档里的 settings.soundOn 恢复到全局状态。
+    // 缺了这一步，家长关掉音效后下次打开又会有声音（FIX-004）
+    if (window.TQ.audio && window.TQ.audio.restore) window.TQ.audio.restore();
+
     registerScene('menu', document.getElementById('scene-menu'));
-    registerScene('game', document.getElementById('scene-game'));
     registerScene('result', document.getElementById('scene-result'));
 
     var save = window.TQ.storage.load();
@@ -262,6 +291,16 @@
     showToast: showToast,
     MODES: MODES,
     DIFFICULTIES: DIFFICULTIES,
+    /** 写入单项设置并落盘（settings.soundOn / settings.coachOn）—— FIX-004 */
+    setSetting: function (key, value) {
+      var s = window.TQ.storage.load();
+      if (!s.settings) s.settings = {};
+      s.settings[key] = value;
+      window.TQ.storage.save(s);
+    },
+    /** 可见性分发入口（供 visibilitychange 与自动化测试调用）—— FIX-007 */
+    notifyVisibility: notifyVisibility,
+    currentScene: function () { return currentScene; },
     refreshMenu: function () {
       var s = window.TQ.storage.load();
       renderDifficulty(s);

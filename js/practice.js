@@ -29,9 +29,11 @@
   var pos = 0;              // 当前位置
   var charEls = [];         // 字符 span 列表
   var session = null;       // 引擎会话
+  var kb = null;            // 本场景专属的指法键盘实例（FIX-001）
   var statsTimer = null;    // 指标刷新定时器
   var nextTimer = null;     // 自动下一段定时器
   var active = false;       // 场景是否激活（控制键盘监听）
+  var paused = false;       // 切到后台时冻结计时（FIX-007）
 
   /* ============ 初始化 ============ */
   function init() {
@@ -54,11 +56,15 @@
     elToggleSound = document.getElementById('toggle-sound');
     elToggleCoach = document.getElementById('toggle-coach');
 
-    // 注册场景到应用
-    window.TQ.app.registerScene('practice', elScene);
+    // 注册场景到应用（含生命周期钩子：切场收尾 / 切后台冻结）—— FIX-008 / FIX-007
+    window.TQ.app.registerScene('practice', elScene, {
+      onLeave: stop,
+      onHide: pause,
+      onShow: resume
+    });
 
     // 虚拟键盘
-    window.TQ.keyboard.render(elKb);
+    kb = window.TQ.keyboard.render(elKb);
 
     // 事件
     document.getElementById('btn-practice').addEventListener('click', enter);
@@ -69,7 +75,8 @@
       if (elToggleSound.checked) window.TQ.audio.play('click');
     });
     elToggleCoach.addEventListener('change', function () {
-      window.TQ.keyboard.setCoachVisible(elToggleCoach.checked);
+      kb.setCoachVisible(elToggleCoach.checked);
+      window.TQ.app.setSetting('coachOn', elToggleCoach.checked);   // 落盘（FIX-004）
       updateTarget();
     });
 
@@ -82,29 +89,56 @@
     window.TQ.audio.unlock();      // 用户手势（点击按钮）解锁音频
     window.TQ.audio.play('click');
     active = true;
+    paused = false;
     window.TQ.app.showScene('practice');
 
     // 恢复开关状态
     var settings = window.TQ.storage.load().settings;
     elToggleSound.checked = settings.soundOn;
     elToggleCoach.checked = settings.coachOn;
-    window.TQ.keyboard.setCoachVisible(settings.coachOn);
+    kb.setCoachVisible(settings.coachOn);
 
     newSegment();
   }
 
-  function leave() {
+  /** 收尾（不导航）：离开场景或切走时调用，可重复调用 */
+  function stop() {
     active = false;
+    paused = false;
     if (session && !session.state.finished) session.finish(false);
     clearInterval(statsTimer);
     clearTimeout(nextTimer);
     elSummary.hidden = true;
-    window.TQ.keyboard.clearHighlight();
+    if (kb) kb.clearHighlight();
+  }
+
+  function leave() {
+    stop();
     window.TQ.app.showScene('menu');
+  }
+
+  /* ============ 暂停 / 恢复（切到后台时冻结）—— FIX-007 ============ */
+  function pause() {
+    if (!active || paused) return;
+    paused = true;
+    clearInterval(statsTimer);
+    if (session) session.pause();
+  }
+
+  function resume() {
+    if (!active || !paused) return;
+    paused = false;
+    if (session) session.resume();
+    clearInterval(statsTimer);
+    statsTimer = setInterval(updateStats, 500);
+    updateStats();
   }
 
   /* ============ 段落管理 ============ */
   function newSegment() {
+    // 后台时不推进段落，等回到前台再继续（否则会凭空开始一段计时）—— FIX-007
+    if (paused) { nextTimer = setTimeout(newSegment, 500); return; }
+
     var save = window.TQ.storage.load();
     var level = save.difficulty;
 
@@ -155,11 +189,11 @@
     for (var i = 0; i < charEls.length; i++) {
       charEls[i].classList.toggle('cur', i === pos);
     }
-    window.TQ.keyboard.clearHighlight();
-    window.TQ.keyboard.highlight(ch);
+    kb.clearHighlight();
+    kb.highlight(ch);
 
     var coachOn = elToggleCoach.checked;
-    var hint = window.TQ.keyboard.hint(ch);
+    var hint = kb.hint(ch);
     elHint.textContent = coachOn && hint ? '下一个键：' + hint : '';
     charEls[pos].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -169,6 +203,10 @@
     if (!active) return;
 
     if (e.key === 'Escape') { leave(); return; }
+
+    // 中文输入法组合态：keydown 不产生字符（Chrome 还会发 keyCode 229），
+    // 不拦截会让家长看到「敲了没反应」（FIX-005）
+    if (e.isComposing || e.keyCode === 229) return;
 
     // 小结界面：回车立即下一段
     if (!elSummary.hidden) {
@@ -190,7 +228,7 @@
 
     var correct = (ch === expected);
     session.record(correct);
-    window.TQ.keyboard.flash(ch, correct);
+    kb.flash(ch, correct);
 
     if (correct) {
       charEls[pos].classList.remove('cur');
@@ -215,7 +253,7 @@
   /* ============ 段落完成 ============ */
   function segmentDone() {
     clearInterval(statsTimer);
-    window.TQ.keyboard.clearHighlight();
+    kb.clearHighlight();
     elHint.textContent = '';
 
     var r = session.finish(true);

@@ -39,6 +39,7 @@
   var active = false;        // 场景激活（键盘监听总开关）
   var running = false;       // 游戏中（开场说明已关闭）
   var session = null;
+  var kb = null;             // 本场景专属的指法键盘实例（FIX-001）
   var currentWord = '';      // 当前要打的食物单词
   var typed = 0;             // 已正确打出的字符数（缓冲）
   var fed = 0;               // 已喂成功数
@@ -68,7 +69,7 @@
     elToggleCoach = document.getElementById('pe-toggle-coach');
 
     window.TQ.app.registerScene('pet', elScene);
-    window.TQ.keyboard.render(elKb);
+    kb = window.TQ.keyboard.render(elKb);
 
     elScene.querySelector('.btn-back').addEventListener('click', leave);
     document.getElementById('btn-pet-start').addEventListener('click', startFromOverlay);
@@ -78,7 +79,8 @@
       if (elToggleSound.checked) window.TQ.audio.play('click');
     });
     elToggleCoach.addEventListener('change', function () {
-      window.TQ.keyboard.setCoachVisible(elToggleCoach.checked);
+      kb.setCoachVisible(elToggleCoach.checked);
+      window.TQ.app.setSetting('coachOn', elToggleCoach.checked);   // 落盘（FIX-004）
       updateTargetHint();
     });
 
@@ -107,7 +109,7 @@
     active = false;
     if (session && !session.state.finished) session.finish(false);   // 中途退出不计成绩
     cleanup();
-    window.TQ.keyboard.clearHighlight();
+    if (kb) kb.clearHighlight();
     window.TQ.app.refreshMenu();
     window.TQ.app.showScene('menu');
   }
@@ -116,7 +118,7 @@
     var settings = window.TQ.storage.load().settings;
     elToggleSound.checked = settings.soundOn;
     elToggleCoach.checked = settings.coachOn;
-    window.TQ.keyboard.setCoachVisible(settings.coachOn);
+    kb.setCoachVisible(settings.coachOn);
   }
 
   /* ============ 一局生命周期 ============ */
@@ -218,6 +220,9 @@
     if (!active) return;
     if (e.key === 'Escape') { leave(); return; }
 
+    // 中文输入法组合态不产生字符，直接忽略（FIX-005）
+    if (e.isComposing || e.keyCode === 229) return;
+
     // 开场说明：任意字符键或回车开始（仅浮层可见时）
     if (!running) {
       if (!elReady.hidden && (e.key === 'Enter' || e.key.length === 1)) {
@@ -238,7 +243,7 @@
       // 正确字符
       typed++;
       session.record(true);
-      window.TQ.keyboard.flash(ch, true);
+      kb.flash(ch, true);
       renderCharProgress();
       if (typed >= currentWord.length) {
         feed();                       // 整词打对 → 喂食成功
@@ -281,7 +286,7 @@
   function onError(ch) {
     session.record(false);
     window.TQ.audio.play('error');
-    window.TQ.keyboard.flash(ch, false);
+    kb.flash(ch, false);
     // 整词重来：清空缓冲
     typed = 0;
     renderCharProgress();
@@ -326,10 +331,10 @@
   /* ============ HUD ============ */
   function updateTargetHint() {
     var ch = running && currentWord ? currentWord[typed] : null;
-    window.TQ.keyboard.clearHighlight();
-    if (ch) window.TQ.keyboard.highlight(ch);
+    kb.clearHighlight();
+    if (ch) kb.highlight(ch);
     var coachOn = elToggleCoach.checked;
-    var hint = ch ? window.TQ.keyboard.hint(ch) : null;
+    var hint = ch ? kb.hint(ch) : null;
     elHint.textContent = (coachOn && hint) ? '下一个键：' + hint : '';
   }
 

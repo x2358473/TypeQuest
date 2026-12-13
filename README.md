@@ -68,10 +68,20 @@ cd TypeQuest
 ## 🧪 测试与验收
 
 ```bash
-node tests/run.js   # 单元测试：PASS 102 / FAIL 0（覆盖词库 / 计分 / 关卡 / 存档 / 成就）
+node tests/run.js        # 单元测试：PASS 122 / FAIL 0（词库 / 计分 / 关卡 / 存档 / 成就 / 暂停计时）
+node tests/dom-smoke.js  # DOM 冒烟：PASS 58 / FAIL 0（headless Chrome，自动探测，无浏览器则跳过）
 ```
 
+`dom-smoke.js` 不依赖任何 npm 包：用 Node 内置 `WebSocket` 直接讲 Chrome DevTools Protocol，
+打开 `file://` 页面断言「键帽高亮归属 / 教练开关隔离 / 切后台冻结 / 场景切换不被抢占 / 成就顺序 / 重置进度 / 锁定式输入模型 / 零报错」。
+需要时用 `CHROME_PATH=/path/to/chrome` 指定浏览器。
+
 验收清单与三浏览器兼容性审计见 `tests/manual-checklist.md` 与 `tests/browser-compat.md`。
+
+> 🚀 想把它放到网上、或者给孩子多台设备用？见 [`docs/deploy.md`](./docs/deploy.md)：
+> 需要发布哪些文件（约 280 KB）、`file://` / 局域网 / GitHub Pages / Nginx 四种方式、`?v=N` 缓存刷新与回滚。
+
+> 🔧 审查后的缺陷修复与工程债推进，逐条记录在 [`FIXLOG.md`](./FIXLOG.md)（含根因、改动、验证与回滚方式）。
 
 ## 🤝 贡献
 

@@ -1,8 +1,9 @@
 name: Tests
 
-# 守护：每次 push / PR 到 main，自动跑纯逻辑层单元测试。
-# 测试不过（node tests/run.js 退出码非 0）GitHub 会自动把这次提交 / PR 标红，
-# 从而挡住会破坏词库 / 计分引擎 / 存档 / 成就逻辑的改动。
+# 守护：每次 push / PR 到 main，自动跑两层测试。
+#   - node tests/run.js       纯逻辑层（词库 / 计分 / 存档 / 成就 / 暂停计时）
+#   - node tests/dom-smoke.js  DOM 集成冒烟（headless Chrome + CDP，零第三方依赖）
+# 任一退出码非 0，GitHub 会把这次提交 / PR 标红。
 on:
   push:
     branches: [main]
@@ -11,7 +12,7 @@ on:
 
 jobs:
   test:
-    name: Run unit tests (node tests/run.js)
+    name: Unit + DOM smoke
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -24,3 +25,7 @@ jobs:
 
       - name: Run tests
         run: node tests/run.js
+
+      # ubuntu-latest 预装 Google Chrome；若某镜像没有，脚本会打印"跳过"并以 0 退出
+      - name: Run DOM smoke tests
+        run: node tests/dom-smoke.js

@@ -104,6 +104,14 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   eq(W.HOME_KEYS.length, 7, 'HOME_KEYS 7 个');
   eq(W.ALL_LETTERS.length, 26, 'ALL_LETTERS 26 个');
 
+  // 词表去重（FIX-006）：重复词会让随机分布的权重翻倍，且低龄用户会明显感到"总抽到同一个"
+  [['SHORT_WORDS', W.SHORT_WORDS], ['COMMON_WORDS', W.COMMON_WORDS], ['SENTENCES', W.SENTENCES]]
+    .forEach(function (pair) {
+      var seen = {}, dup = [];
+      pair[1].forEach(function (w) { if (seen[w]) dup.push(w); else seen[w] = true; });
+      ok(dup.length === 0, pair[0] + ' 无重复项（重复：' + JSON.stringify(dup) + '）');
+    });
+
   // levelInfo
   eq(W.levelInfo(1).label, '主键位字母', 'levelInfo(1) 主键位');
   eq(W.levelInfo(2).label, '全键盘字母', 'levelInfo(2) 全键盘');
@@ -152,6 +160,14 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   eq(E.WPM_TARGET[3], 15, 'L3 目标 15');
   eq(E.WPM_TARGET[4], 20, 'L4 目标 20');
   eq(E.WPM_TARGET[5], 25, 'L5 目标 25');
+
+  // 漏打失误计数（FIX-011）：按未打出的字符数计，至少 1
+  eq(E.missCount(1, 0), 1, '单字母完全没打 → 1 次失误');
+  eq(E.missCount(1, 1), 1, '即便已打完（理论不可达）也至少 1 次');
+  eq(E.missCount(4, 0), 4, '4 字母整词没打 → 4 次失误');
+  eq(E.missCount(4, 3), 1, '4 字母差最后 1 个 → 1 次失误');
+  eq(E.missCount(7, 2), 5, '两词短语打了 2 个字符 → 5 次失误');
+  eq(E.missCount(0, 0), 1, '非法长度兜底为 1');
 
   // createSession：难度 clamp
   eq(E.createSession({ difficulty: 99 }).state.difficulty, 5, '难度上限 clamp 5');
@@ -274,7 +290,39 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     ok(r3.newlyUnlocked.some(function (a) { return a.id === 'firstWin'; }), 'allModes 局同时解锁首胜');
   })();
 
-  /* ============ 结果汇总 ============ */
+}).then(runPauseTests).then(summarize);
+
+/* ============ 6. 引擎暂停计时（FIX-020） ============ */
+async function runPauseTests() {
+  const E = TQ.engine;
+  const s = E.createSession({ difficulty: 1, mode: 'pause-test' });
+  s.start();
+  await sleep(10);
+  const before = s.elapsed();
+  ok(before > 0, '启动后 elapsed > 0');
+
+  eq(s.pause(), true, 'pause() 返回 true');
+  eq(s.pause(), false, '重复 pause() 返回 false');
+  const frozen = s.elapsed();
+  await sleep(40);
+  eq(s.elapsed(), frozen, '暂停期间 elapsed 冻结');
+  s.record(true);
+  eq(s.state.correct, 0, '暂停期间 record 被忽略');
+
+  eq(s.resume(), true, 'resume() 返回 true');
+  eq(s.resume(), false, '重复 resume() 返回 false');
+  await sleep(10);
+  const after = s.elapsed();
+  ok(after < before + 40, '暂停的 40ms 不计入 elapsed（after=' + after + 'ms）');
+  ok(after >= before, 'elapsed 单调不回退');
+
+  s.record(true);
+  eq(s.state.correct, 1, '恢复后 record 正常工作');
+  ok(s.finish(true) !== null, '暂停恢复后可正常 finish');
+}
+
+/* ============ 结果汇总 ============ */
+function summarize() {
   console.log('\n========================================');
   console.log('  键指如飞 TypeQuest — 单元测试');
   console.log('========================================');
@@ -289,4 +337,4 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     console.log('\n全部通过 ✓');
     process.exit(0);
   }
-});
+}

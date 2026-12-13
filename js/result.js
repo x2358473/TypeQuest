@@ -53,7 +53,15 @@
     var modeName = SUBTITLE[result.mode] || '打字练习';
     var stars = result.stars || 0;
 
-    // 评估成就解锁（需先 recordResult 写入本局星级，allModes 才正确判定）
+    // 先把本局成绩落盘（星级只升不降、WPM 历史追加），再评估成就。
+    // 顺序不可颠倒：achievements.evaluate 里的 allModes 判定读的是**存档**星级，
+    // 先评估会让「四模式集齐」的那一局漏解锁，要拖到下一局才弹（FIX-003）
+    window.TQ.storage.recordResult(
+      result.mode, result.difficulty, stars, result.wpm, result.accuracy,
+      { totalKeys: result.totalKeys, elapsedMs: result.elapsedMs }
+    );
+
+    // 评估成就解锁（此时存档已含本局星级，allModes 可正确判定）
     var ach = (window.TQ.achievements && window.TQ.achievements.evaluate)
       ? window.TQ.achievements.evaluate(result) : { newlyUnlocked: [], all: [] };
     var bannerHtml = '';
@@ -93,12 +101,6 @@
           '<button class="btn btn-ghost" id="btn-result-menu" type="button">🏠 返回菜单</button>' +
         '</div>' +
       '</div>';
-
-    // 星级与 WPM 历史写入存档（星级只升不降）
-    window.TQ.storage.recordResult(
-      result.mode, result.difficulty, stars, result.wpm, result.accuracy,
-      { totalKeys: result.totalKeys, elapsedMs: result.elapsedMs }
-    );
 
     window.TQ.app.showScene('result');
 

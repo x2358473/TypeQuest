@@ -85,3 +85,23 @@
 }
 .menu-ach-title { font-size: 16px; color: var(--c-ink); margin-bottom: 12px; }
 .scene-menu .menu-main { overflow-y: auto; }
+
+/* ---------- 进度管理（重置进度）—— FIX-015 ---------- */
+.parent-danger-desc {
+  font-size: 13px;
+  color: var(--c-ink-soft);
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+.parent-danger-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.parent-danger-hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: #DC2626;
+  min-height: 1.2em;
+}

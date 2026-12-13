@@ -250,3 +250,23 @@ button:focus-visible {
   animation: press-progress 1.5s linear forwards;
 }
 @keyframes press-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ============================================================
+   减少动效偏好（FIX-017，WCAG 2.3.3）
+   前庭敏感的孩子（或家长自己）在系统里勾选"减少动态效果"后，
+   装饰性动画（彩带 / 抖动 / 星星点亮 / 走动摆动）直接停掉。
+   注意：游戏实体的移动由 JS + requestAnimationFrame 的 transform 驱动，
+   不依赖 CSS animation，因此玩法本身不受这条规则影响。
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* 逐颗点亮的星级改为直接呈现，避免"永远亮不起来" */
+  .result-star.lit { transform: none; }
+}

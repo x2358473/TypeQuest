@@ -31,7 +31,8 @@
   var TICK_MS = 110;          // 兔子心跳间隔
   var SPRINT_MS = 2600;       // 一次猛冲时长
   var SLEEP_MS = 3000;        // 一次睡觉时长
-  var RABBIT_STEP = 0.5;      // 每心跳在冲刺时前进的百分比
+  var DUTY = SPRINT_MS / (SPRINT_MS + SLEEP_MS);   // 冲刺占空比（约 46%）
+  var PACE_RATIO = 0.42;      // 兔子平均配速 = 本难度 3 星目标 WPM × 该系数
   var STUMBLE_BOOST = 0.8;    // 你打错时，兔子偷偷多跑的百分比
 
   /* ============ DOM ============ */
@@ -42,7 +43,9 @@
   /* ============ 运行状态 ============ */
   var active = false;        // 场景激活（键盘监听总开关）
   var running = false;       // 游戏中（开场说明已关闭）
+  var paused = false;        // 切到后台时冻结（FIX-007）
   var session = null;
+  var kb = null;             // 本场景专属的指法键盘实例（FIX-001）
   var raceText = '';         // 本局要打的完整文字
   var total = 0;             // 总字符数（含空格）
   var typed = 0;             // 已正确打出的字符数（连续游标）
@@ -53,6 +56,8 @@
   var rabbitPos = 0;         // 0-100
   var rabbitPhase = 'sprint';
   var rabbitPhaseEndsAt = 0;
+  var rabbitRemainMs = 0;    // 暂停时保存本阶段剩余时长（FIX-007）
+  var rabbitStep = 0.5;      // 每心跳推进百分比，按难度/文本长度动态计算（FIX-013）
   var rabbitTimer = 0;
 
   /* ============ 初始化 ============ */
@@ -77,8 +82,13 @@
     elToggleSound = document.getElementById('rc-toggle-sound');
     elToggleCoach = document.getElementById('rc-toggle-coach');
 
-    window.TQ.app.registerScene('race', elScene);
-    window.TQ.keyboard.render(elKb);
+    // 生命周期钩子：切场先收尾（FIX-008）、切后台冻结（FIX-007）
+    window.TQ.app.registerScene('race', elScene, {
+      onLeave: stop,
+      onHide: pause,
+      onShow: resume
+    });
+    kb = window.TQ.keyboard.render(elKb);
 
     elScene.querySelector('.btn-back').addEventListener('click', leave);
     document.getElementById('btn-race-start').addEventListener('click', startFromOverlay);
@@ -88,7 +98,8 @@
       if (elToggleSound.checked) window.TQ.audio.play('click');
     });
     elToggleCoach.addEventListener('change', function () {
-      window.TQ.keyboard.setCoachVisible(elToggleCoach.checked);
+      kb.setCoachVisible(elToggleCoach.checked);
+      window.TQ.app.setSetting('coachOn', elToggleCoach.checked);   // 落盘（FIX-004）
       updateTargetHint();
     });
 
@@ -113,11 +124,16 @@
     beginPlay();
   }
 
-  function leave() {
+  /** 收尾（不导航）：离开场景或切走时调用，可重复调用 */
+  function stop() {
     active = false;
     if (session && !session.state.finished) session.finish(false);
     cleanup();
-    window.TQ.keyboard.clearHighlight();
+    if (kb) kb.clearHighlight();
+  }
+
+  function leave() {
+    stop();
     window.TQ.app.refreshMenu();
     window.TQ.app.showScene('menu');
   }
@@ -126,7 +142,7 @@
     var settings = window.TQ.storage.load().settings;
     elToggleSound.checked = settings.soundOn;
     elToggleCoach.checked = settings.coachOn;
-    window.TQ.keyboard.setCoachVisible(settings.coachOn);
+    kb.setCoachVisible(settings.coachOn);
   }
 
   /* ============ 一局生命周期 ============ */
@@ -164,6 +180,7 @@
 
   function beginPlay() {
     running = true;
+    paused = false;
     session.start();
     elTurtle.classList.add('turtle-go');
     startRabbit();
@@ -172,12 +189,32 @@
 
   function cleanup() {
     running = false;
+    paused = false;
+    rabbitRemainMs = 0;
     if (rabbitTimer) { clearInterval(rabbitTimer); rabbitTimer = 0; }
     rabbitPos = 0;
     rabbitPhase = 'sprint';
     elTurtle.classList.remove('turtle-go', 'stumble');
     elRabbit.classList.remove('sprinting', 'sleeping');
     elHint.textContent = '';
+  }
+
+  /* ============ 暂停 / 恢复（切到后台时冻结）—— FIX-007 ============ */
+  function pause() {
+    if (!running || paused) return;
+    paused = true;
+    if (rabbitTimer) { clearInterval(rabbitTimer); rabbitTimer = 0; }
+    rabbitRemainMs = Math.max(0, rabbitPhaseEndsAt - performance.now());
+    if (session) session.pause();
+  }
+
+  function resume() {
+    if (!running || !paused) return;
+    paused = false;
+    if (session) session.resume();
+    rabbitPhaseEndsAt = performance.now() + rabbitRemainMs;   // 本阶段时长顺延
+    rabbitTimer = setInterval(tickRabbit, TICK_MS);
+    updateTargetHint();
   }
 
   function endGame(completed) {
@@ -226,6 +263,9 @@
     if (!active) return;
     if (e.key === 'Escape') { leave(); return; }
 
+    // 中文输入法组合态不产生字符，直接忽略（FIX-005）
+    if (e.isComposing || e.keyCode === 229) return;
+
     if (!running) {
       if (!elReady.hidden && (e.key === 'Enter' || e.key.length === 1)) {
         e.preventDefault();
@@ -244,7 +284,7 @@
     if (ch === expected) {
       typed++;
       session.record(true);
-      window.TQ.keyboard.flash(ch, true);
+      kb.flash(ch, true);
       renderCharProgress();
       renderTurtle();
       updateStats();
@@ -263,7 +303,7 @@
   function onError(ch) {
     session.record(false);
     window.TQ.audio.play('error');
-    window.TQ.keyboard.flash(ch, false);
+    kb.flash(ch, false);
     // 绊倒：乌龟晃一下、不前进；兔子悄悄多跑一点
     elTurtle.classList.remove('stumble');
     void elTurtle.offsetWidth;
@@ -279,8 +319,23 @@
   }
 
   /* ============ 兔子 AI ============ */
+
+  /**
+   * 按本局真实文本长度与该难度 3 星目标速度反推兔子步长（FIX-013）。
+   * 旧实现固定 0.5/tick ≈ 47 秒到终点，与难度和文本长度都无关：
+   * L1 只要 5 WPM 就能赢（几乎必胜），L5 句长随机 30–60 字符时又忽松忽紧。
+   * 现在兔子到达时间 = 文本长度 ÷ (目标 WPM × PACE_RATIO)，各难度手感一致。
+   */
+  function paceStep(totalChars, lv) {
+    var targetWpm = ((window.TQ.engine.WPM_TARGET[lv] || 10) * PACE_RATIO);
+    var budgetSec = Math.max(12, (totalChars / 5) / targetWpm * 60);
+    var perSec = (1000 / TICK_MS) * DUTY;          // 平均每秒推进的百分比
+    return Math.max(0.22, Math.min(0.8, 100 / (perSec * budgetSec)));
+  }
+
   function startRabbit() {
     rabbitPos = 0;
+    rabbitStep = paceStep(total, level);
     rabbitPhase = 'sprint';
     rabbitPhaseEndsAt = performance.now() + SPRINT_MS;
     elRabbit.classList.add('sprinting');
@@ -291,7 +346,7 @@
   }
 
   function tickRabbit() {
-    if (!running) return;
+    if (!running || paused) return;
     var now = performance.now();
     if (now >= rabbitPhaseEndsAt) {
       if (rabbitPhase === 'sprint') {
@@ -307,7 +362,7 @@
       }
     }
     if (rabbitPhase === 'sprint') {
-      rabbitPos = Math.min(100, rabbitPos + RABBIT_STEP);
+      rabbitPos = Math.min(100, rabbitPos + rabbitStep);
     }
     renderRabbit();
     updatePosReadout();
@@ -339,10 +394,10 @@
   /* ============ HUD ============ */
   function updateTargetHint() {
     var ch = running && typed < total ? raceText[typed] : null;
-    window.TQ.keyboard.clearHighlight();
-    if (ch) window.TQ.keyboard.highlight(ch);
+    kb.clearHighlight();
+    if (ch) kb.highlight(ch);
     var coachOn = elToggleCoach.checked;
-    var hint = ch ? window.TQ.keyboard.hint(ch) : null;
+    var hint = ch ? kb.hint(ch) : null;
     var phaseTip = '';
     if (running) {
       phaseTip = rabbitPhase === 'sleep'

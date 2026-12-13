@@ -72,6 +72,33 @@
     if (window.TQ.app) window.TQ.app.showScene('parent');
   }
 
+  /* ============ 重置进度（FIX-015）：两步确认，防误触 ============ */
+  var resetArmed = false;
+  var resetTimer = 0;
+
+  function setResetHint(text) {
+    var hint = document.getElementById('reset-progress-hint');
+    if (hint) hint.textContent = text;
+  }
+
+  function disarmReset() {
+    resetArmed = false;
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = 0; }
+    setResetHint('');
+  }
+
+  /** 清空进度，但保留用户偏好（音效/教练开关）与当前难度 */
+  function resetProgress() {
+    var old = window.TQ.storage.load();
+    var fresh = window.TQ.storage.createDefault();
+    fresh.settings = old.settings;
+    fresh.difficulty = old.difficulty;
+    window.TQ.storage.save(fresh);
+    render(fresh);
+    if (window.TQ.app && window.TQ.app.refreshMenu) window.TQ.app.refreshMenu();
+    setResetHint('已重置：星级 / 成就 / 统计已清空');
+  }
+
   function init() {
     register();
     var back = document.getElementById('btn-parent-back');
@@ -79,6 +106,21 @@
       back.addEventListener('click', function () {
         if (window.TQ.audio) window.TQ.audio.play('click');
         if (window.TQ.app) window.TQ.app.showScene('menu');
+      });
+    }
+
+    var resetBtn = document.getElementById('btn-reset-progress');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        if (window.TQ.audio) window.TQ.audio.play('click');
+        if (!resetArmed) {
+          resetArmed = true;
+          setResetHint('再点一次确认（3 秒内有效，不可撤销）');
+          resetTimer = setTimeout(disarmReset, 3000);
+          return;
+        }
+        disarmReset();
+        resetProgress();
       });
     }
   }

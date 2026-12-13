@@ -4,14 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>键指如飞 TypeQuest — 小朋友打字冒险</title>
-  <link rel="stylesheet" href="css/base.css?v=3">
-  <link rel="stylesheet" href="css/scenes.css?v=3">
-  <link rel="stylesheet" href="css/keyboard.css?v=3">
-  <link rel="stylesheet" href="css/game.css?v=3">
-  <link rel="stylesheet" href="css/monster.css?v=3">
-  <link rel="stylesheet" href="css/pet.css?v=3">
-  <link rel="stylesheet" href="css/race.css?v=4">
-  <link rel="stylesheet" href="css/parent.css?v=3">
+  <!-- 内联 SVG 图标：不新增文件、不产生 favicon.ico 请求（FIX-023） -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231E293B'/%3E%3Ccircle%20cx='16'%20cy='13'%20r='7'%20fill='%23FF6B6B'/%3E%3Cpath%20d='M16%2020v4'%20stroke='%23E2E8F0'%20stroke-width='1.6'/%3E%3Crect%20x='7'%20y='24'%20width='18'%20height='5'%20rx='2.5'%20fill='%234DABF7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css?v=9">
+  <link rel="stylesheet" href="css/scenes.css?v=9">
+  <link rel="stylesheet" href="css/keyboard.css?v=9">
+  <link rel="stylesheet" href="css/game.css?v=9">
+  <link rel="stylesheet" href="css/monster.css?v=9">
+  <link rel="stylesheet" href="css/pet.css?v=9">
+  <link rel="stylesheet" href="css/race.css?v=9">
+  <link rel="stylesheet" href="css/parent.css?v=9">
 </head>
 <body>
   <div id="app">
@@ -356,11 +358,6 @@
       </div>
     </section>
 
-    <!-- ========== 场景：游戏（迭代 4-6 模式复用） ========== -->
-    <section id="scene-game" class="scene scene-game">
-      <div class="game-stage" id="game-stage"></div>
-    </section>
-
     <!-- ========== 场景：结算（迭代 3 填充） ========== -->
     <section id="scene-result" class="scene scene-result">
       <div class="result-stage" id="result-stage"></div>
@@ -386,6 +383,17 @@
             <h3>🏅 成就徽章</h3>
             <div class="ach-wall" id="parent-ach-wall"></div>
           </div>
+          <div class="parent-section parent-danger">
+            <h3>🧹 进度管理</h3>
+            <p class="parent-danger-desc">
+              重置会清空全部星级、成就与练习统计（音效 / 教练开关与当前难度会保留），操作不可撤销。
+              适合换孩子使用、或想让孩子从 L1 重新开始时。
+            </p>
+            <div class="parent-danger-actions">
+              <button class="btn btn-ghost" id="btn-reset-progress" type="button">🗑 重置练习进度</button>
+              <span class="parent-danger-hint" id="reset-progress-hint"></span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -396,20 +404,21 @@
     <div id="confetti-layer"></div>
   </div>
 
-  <script src="js/storage.js?v=3"></script>
-  <script src="js/words.js?v=3"></script>
-  <script src="js/audio.js?v=3"></script>
-  <script src="js/keyboard.js?v=3"></script>
-  <script src="js/engine.js?v=3"></script>
-  <script src="js/achievements.js?v=3"></script>
-  <script src="js/confetti.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
-  <script src="js/practice.js?v=3"></script>
-  <script src="js/result.js?v=3"></script>
-  <script src="js/modes/balloon.js?v=3"></script>
-  <script src="js/modes/monster.js?v=3"></script>
-  <script src="js/modes/pet.js?v=3"></script>
-  <script src="js/modes/race.js?v=3"></script>
-  <script src="js/parent.js?v=3"></script>
+  <script src="js/storage.js?v=9"></script>
+  <script src="js/words.js?v=9"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/keyboard.js?v=9"></script>
+  <script src="js/engine.js?v=9"></script>
+  <script src="js/achievements.js?v=9"></script>
+  <script src="js/confetti.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
+  <script src="js/practice.js?v=9"></script>
+  <script src="js/result.js?v=9"></script>
+  <script src="js/modes/typing-scene.js?v=9"></script>
+  <script src="js/modes/balloon.js?v=9"></script>
+  <script src="js/modes/monster.js?v=9"></script>
+  <script src="js/modes/pet.js?v=9"></script>
+  <script src="js/modes/race.js?v=9"></script>
+  <script src="js/parent.js?v=9"></script>
 </body>
 </html>

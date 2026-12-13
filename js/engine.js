@@ -10,6 +10,7 @@
  *  - 对错判定由各场景完成（不同模式目标语义不同），判定后调 session.record(correct)
  *  - 引擎只管数据与指标，不碰 DOM —— 视觉完全由场景负责
  *  - 打错不扣分只断连击（对小朋友友好，鼓励尝试）
+ *  - pause()/resume() 只冻结计时，不改变已累计的分数与连击（切后台不计入 WPM 分母）
  *
  * 依赖：无
  */
@@ -32,6 +33,20 @@
   function computeAccuracy(correct, total) {
     if (total <= 0) return 1;
     return correct / total;
+  }
+
+  /**
+   * 一个 Token 被漏掉（气球落地 / 怪兽撞门）时应记多少次失误 —— FIX-011
+   * 口径：按「未打出的字符数」计，至少 1 次。
+   * 这样"整词一个字符没打"与"只差最后一个字符"在准确率上不再等价。
+   * @param {number} tokenLength Token 总字符数
+   * @param {number} typed 已打对的字符数
+   */
+  function missCount(tokenLength, typed) {
+    var len = Math.max(0, parseInt(tokenLength, 10) || 0);
+    var done = Math.max(0, parseInt(typed, 10) || 0);
+    if (len <= 0) return 1;
+    return Math.max(1, len - done);
   }
 
   /**
@@ -81,6 +96,8 @@
       score: 0,            // 分数（正确 +10 + 连击加成；错误不扣分）
       startTime: null,
       endTime: null,
+      pausedAt: 0,         // 进入暂停的时刻（0 = 未暂停）—— FIX-020
+      pausedMs: 0,         // 累计暂停时长（从 elapsed 中扣除）
       running: false,
       finished: false
     };
@@ -97,7 +114,8 @@
      * @returns {number} 当前连击数（场景用它触发里程碑音效）
      */
     function record(correct) {
-      if (!state.running || state.finished) return state.combo;
+      // 暂停/结束期间不接受击键（切后台时可能仍有按键事件）—— FIX-020
+      if (!state.running || state.finished || state.pausedAt) return state.combo;
       state.totalKeys++;
       if (correct) {
         state.correct++;
@@ -118,8 +136,28 @@
     function elapsed() {
       if (!state.startTime) return 0;
       var end = state.endTime || Date.now();
-      return end - state.startTime;
+      // 扣除累计暂停时长，以及"当前仍处于暂停"的这段（FIX-020）
+      var pausedNow = state.pausedAt ? (end - state.pausedAt) : 0;
+      return end - state.startTime - state.pausedMs - pausedNow;
     }
+
+    /** 暂停计时（切到后台、被遮挡时调用）：之后的 elapsed 冻结且不再接受击键 */
+    function pause() {
+      if (!state.running || state.finished || state.pausedAt) return false;
+      state.pausedAt = Date.now();
+      return true;
+    }
+
+    /** 恢复计时：把暂停时长计入 pausedMs，elapsed 从暂停点继续 */
+    function resume() {
+      if (!state.pausedAt) return false;
+      state.pausedMs += Date.now() - state.pausedAt;
+      state.pausedAt = 0;
+      return true;
+    }
+
+    /** 是否处于暂停中 */
+    function isPaused() { return !!state.pausedAt; }
 
     /** 当前实时指标快照 */
     function snapshot() {
@@ -166,6 +204,9 @@
       start: start,
       record: record,
       elapsed: elapsed,
+      pause: pause,
+      resume: resume,
+      isPaused: isPaused,
       snapshot: snapshot,
       finish: finish
     };
@@ -176,6 +217,7 @@
   window.TQ.engine = {
     computeWPM: computeWPM,
     computeAccuracy: computeAccuracy,
+    missCount: missCount,
     starFor: starFor,
     createSession: createSession,
     WPM_TARGET: WPM_TARGET

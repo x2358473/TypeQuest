@@ -24,11 +24,11 @@
     'cat', 'dog', 'sun', 'run', 'big', 'red', 'hat', 'map', 'pen', 'cup',
     'box', 'pig', 'bed', 'bag', 'car', 'bus', 'egg', 'arm', 'ear', 'eye',
     'boy', 'fly', 'fun', 'hot', 'ice', 'jam', 'key', 'leg', 'man', 'net',
-    'owl', 'pig', 'run', 'sit', 'top', 'use', 'van', 'web', 'yes', 'zoo',
+    'owl', 'cow', 'ant', 'sit', 'top', 'use', 'van', 'web', 'yes', 'zoo',
     'fish', 'star', 'tree', 'book', 'cake', 'milk', 'ball', 'bird', 'frog',
     'duck', 'bear', 'rice', 'rain', 'snow', 'wind', 'hand', 'head', 'foot',
     'girl', 'kite', 'lake', 'jump', 'sing', 'play', 'read', 'walk', 'talk',
-    'food', 'home', 'time', 'name', 'door', 'moon', 'star', 'frog', 'ship'
+    'food', 'home', 'time', 'name', 'door', 'moon', 'nest', 'leaf', 'ship'
   ];
 
   /* ============ L4：常用单词（5-8 字母） ============ */
@@ -40,7 +40,7 @@
     'garden', 'flower', 'summer', 'winter', 'spring', 'season', 'morning',
     'evening', 'window', 'pencil', 'eraser', 'ruler', 'paper', 'picture',
     'teacher', 'student', 'library', 'reading', 'writing', 'spelling',
-    'breakfast', 'lunch', 'dinner', 'banana', 'orange', 'grapes', 'mango',
+    'breakfast', 'lunch', 'dinner', 'banana', 'cherry', 'grapes', 'mango',
     'basket', 'bicycle', 'playground', 'homework', 'notebook', 'backpack'
   ].filter(function (w) { return w.length >= 5 && w.length <= 8; });
 

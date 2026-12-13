@@ -12,6 +12,12 @@
  *   lp 左手小指 | lr 左手无名指 | lm 左手中指 | li 左手食指
  *   ri 右手食指 | rm 右手中指  | rr 右手无名指 | rp 右手小指 | th 大拇指
  *
+ * 架构约定（FIX-001）：
+ *  - 键盘操作状态（键帽表 / 教练可见性）必须**跟着容器走**，不能放模块级闭包。
+ *    历史上 keyboard 是全局单例，5 个场景各 render 一次，最后加载的 race 抢走了
+ *    唯一的绑定，导致其余场景的高亮与考试模式静默失效。
+ *  - 因此 render(el) 返回一个实例句柄，场景持有自己的 kb，互不影响。
+ *
  * 依赖：无（DOM 渲染进指定容器）
  */
 (function () {
@@ -54,19 +60,39 @@
   var SYMBOL_MAP = { ';': 'rr', "'": 'rp', ',': 'rm', '.': 'rm', '/': 'rp' };
   Object.keys(SYMBOL_MAP).forEach(function (c) { CHAR_FINGER[c] = SYMBOL_MAP[c]; });
 
-  /* ============ 渲染 ============ */
-  var container = null;
-  var keyEls = {};        // 字符 → 键帽 DOM
-  var coachVisible = true;
+  /** lp → l-pinky（CSS 变量名转换） */
+  function fingerVar(f) {
+    var map = {
+      lp: 'l-pinky', lr: 'l-ring', lm: 'l-middle', li: 'l-index',
+      ri: 'r-index', rm: 'r-middle', rr: 'r-ring', rp: 'r-pinky', th: 'thumb'
+    };
+    return map[f] || 'thumb';
+  }
+
+  /** 获取字符的指法提示文字，如 "F · 左手食指"；未知字符返回 null（纯函数，可全局复用） */
+  function hint(ch) {
+    var finger = CHAR_FINGER[ch];
+    if (!finger) return null;
+    var label = ch === ' ' ? '空格' : ch.toUpperCase();
+    return label + ' · ' + FINGER_NAME[finger];
+  }
 
   /**
-   * 渲染虚拟键盘到容器
-   * @param {HTMLElement} el
+   * 在容器内渲染一把键盘，并返回**绑定该容器**的操作句柄。
+   * @param {HTMLElement} el 键盘容器
+   * @returns {Object|null} { el, highlight, clearHighlight, flash, setCoachVisible, hint, fingerOf }
    */
   function render(el) {
-    container = el;
+    if (!el) return null;
+
     el.innerHTML = '';
-    el.className = 'tq-keyboard';
+    // 用 classList.add 而不是 className=：容器自身可能带布局类（.balloon-kb 等），
+    // 赋值会抹掉它们导致居中/flex 约束失效（FIX-002）
+    el.classList.add('tq-keyboard');
+
+    var keyEls = {};          // 字符 → 键帽 DOM（本实例私有）
+    var coachVisible = true;  // 本实例的教练可见性（考试模式）
+
     ROWS.forEach(function (row) {
       var rowEl = document.createElement('div');
       rowEl.className = 'kb-row';
@@ -86,72 +112,60 @@
       });
       el.appendChild(rowEl);
     });
-  }
 
-  /** lp → l-pinky（CSS 变量名转换） */
-  function fingerVar(f) {
-    var map = {
-      lp: 'l-pinky', lr: 'l-ring', lm: 'l-middle', li: 'l-index',
-      ri: 'r-index', rm: 'r-middle', rr: 'r-ring', rp: 'r-pinky', th: 'thumb'
+    /* ============ 实例操作 ============ */
+
+    function clearHighlight() {
+      Object.keys(keyEls).forEach(function (k) {
+        keyEls[k].classList.remove('kb-target');
+      });
+    }
+
+    /** 高亮目标键（清除上一个） */
+    function highlight(ch) {
+      clearHighlight();
+      var keyEl = keyEls[ch];
+      if (!keyEl) return null;
+      keyEl.classList.add('kb-target');
+      return keyEl;
+    }
+
+    /** 物理按键反馈：键帽按下动画（isCorrect 可附加颜色反馈） */
+    function flash(ch, isCorrect) {
+      var keyEl = keyEls[ch];
+      if (!keyEl) return;
+      keyEl.classList.remove('kb-flash-ok', 'kb-flash-err', 'kb-pressing');
+      // 强制重绘以重启动画
+      void keyEl.offsetWidth;
+      keyEl.classList.add('kb-pressing');
+      if (isCorrect === true) keyEl.classList.add('kb-flash-ok');
+      else if (isCorrect === false) keyEl.classList.add('kb-flash-err');
+      setTimeout(function () {
+        keyEl.classList.remove('kb-flash-ok', 'kb-flash-err');
+      }, 260);
+    }
+
+    /** 指法教练可见性（考试模式隐藏配色与提示点）—— 只影响本容器 */
+    function setCoachVisible(v) {
+      coachVisible = !!v;
+      el.classList.toggle('kb-exam-mode', !coachVisible);
+    }
+
+    return {
+      el: el,
+      highlight: highlight,
+      clearHighlight: clearHighlight,
+      flash: flash,
+      setCoachVisible: setCoachVisible,
+      hint: hint,
+      fingerOf: function (ch) { return CHAR_FINGER[ch] || null; }
     };
-    return map[f] || 'thumb';
-  }
-
-  /* ============ 交互接口 ============ */
-
-  /** 高亮目标键（清除上一个） */
-  function highlight(ch) {
-    clearHighlight();
-    var el = keyEls[ch];
-    if (!el) return null;
-    el.classList.add('kb-target');
-    return el;
-  }
-
-  function clearHighlight() {
-    Object.keys(keyEls).forEach(function (k) {
-      keyEls[k].classList.remove('kb-target');
-    });
-  }
-
-  /** 物理按键反馈：键帽按下动画（isCorrect 可附加颜色反馈） */
-  function flash(ch, isCorrect) {
-    var el = keyEls[ch];
-    if (!el) return;
-    el.classList.remove('kb-flash-ok', 'kb-flash-err', 'kb-pressing');
-    // 强制重绘以重启动画
-    void el.offsetWidth;
-    el.classList.add('kb-pressing');
-    if (isCorrect === true) el.classList.add('kb-flash-ok');
-    else if (isCorrect === false) el.classList.add('kb-flash-err');
-    setTimeout(function () {
-      el.classList.remove('kb-flash-ok', 'kb-flash-err');
-    }, 260);
-  }
-
-  /** 获取字符的指法提示文字，如 "F · 左手食指"；未知字符返回 null */
-  function hint(ch) {
-    var finger = CHAR_FINGER[ch];
-    if (!finger) return null;
-    var label = ch === ' ' ? '空格' : ch.toUpperCase();
-    return label + ' · ' + FINGER_NAME[finger];
-  }
-
-  /** 指法教练可见性（考试模式隐藏配色与提示点） */
-  function setCoachVisible(v) {
-    coachVisible = !!v;
-    if (!container) return;
-    container.classList.toggle('kb-exam-mode', !coachVisible);
   }
 
   window.TQ = window.TQ || {};
   window.TQ.keyboard = {
     render: render,
-    highlight: highlight,
-    clearHighlight: clearHighlight,
-    flash: flash,
-    hint: hint,
-    setCoachVisible: setCoachVisible,
+    hint: hint,                    // 纯函数：不依赖任何实例，供无键盘场景复用
     fingerOf: function (ch) { return CHAR_FINGER[ch] || null; },
     FINGER_NAME: FINGER_NAME
   };

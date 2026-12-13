@@ -68,8 +68,13 @@ cd TypeQuest
 ## 🧪 Tests & Acceptance
 
 ```bash
-node tests/run.js   # unit tests: PASS 102 / FAIL 0 (words / scoring / levels / storage / achievements)
+node tests/run.js        # unit tests: PASS 122 / FAIL 0 (words / scoring / levels / storage / achievements)
+node tests/dom-smoke.js  # DOM smoke: PASS 58 / FAIL 0 (headless Chrome via CDP, auto-detected, skips if absent)
 ```
+
+`dom-smoke.js` needs no npm packages: it speaks the Chrome DevTools Protocol over Node's built-in `WebSocket`,
+opens `file://index.html` and asserts keycap-highlight ownership, coach-toggle isolation, background-freeze,
+scene hand-off, achievement ordering, progress reset, the lock-on input model, and a zero-error run.
 
 Acceptance checklist and three-browser compatibility audit live in `tests/manual-checklist.md` and `tests/browser-compat.md`.
 
