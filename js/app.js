@@ -103,6 +103,10 @@
   var elModeGrid = document.getElementById('mode-grid');
   var elDiffOptions = document.getElementById('difficulty-options');
   var elDiffHint = document.getElementById('difficulty-hint');
+  var elPaceOptions = document.getElementById('pace-options');
+  var elPaceHint = document.getElementById('pace-hint');
+  var elLengthOptions = document.getElementById('length-options');
+  var elLengthHint = document.getElementById('length-hint');
   var elToast = document.getElementById('toast');
 
   /* ============ 渲染：模式卡片 ============ */
@@ -176,6 +180,36 @@
     });
     var cur = DIFFICULTIES[save.difficulty - 1];
     elDiffHint.textContent = cur ? cur.hint : '';
+  }
+
+  /* ============ 渲染：节奏 / 每局时长（FIX-026） ============ */
+
+  /** 渲染一行选项按钮（节奏或每局时长），点击即落盘并重绘本行 */
+  function renderOptionRow(list, currentId, container, hintEl, settingKey, name) {
+    container.innerHTML = '';
+    list.forEach(function (o) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn' + (o.id === currentId ? ' is-active' : '');
+      btn.textContent = o.label;
+      btn.setAttribute('aria-pressed', o.id === currentId ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        window.TQ.app.setSetting(settingKey, o.id);
+        renderOptions(window.TQ.storage.load());
+        showToast(name + '：' + o.label + ' —— ' + o.hint);
+      });
+      container.appendChild(btn);
+    });
+    var cur = null;
+    list.forEach(function (o) { if (o.id === currentId) cur = o; });
+    hintEl.textContent = cur ? cur.hint : '';
+  }
+
+  function renderOptions(save) {
+    if (!window.TQ.options) return;
+    var opt = window.TQ.options.fromSave(save);
+    renderOptionRow(window.TQ.options.PACES, opt.pace.id, elPaceOptions, elPaceHint, 'pace', '节奏');
+    renderOptionRow(window.TQ.options.LENGTHS, opt.length.id, elLengthOptions, elLengthHint, 'length', '每局时长');
   }
 
   /* ============ 工具 ============ */
@@ -253,6 +287,7 @@
 
     var save = window.TQ.storage.load();
     renderDifficulty(save);
+    renderOptions(save);
     renderModeCards(save);
 
     document.getElementById('btn-parent').addEventListener('click', function () {
@@ -304,6 +339,7 @@
     refreshMenu: function () {
       var s = window.TQ.storage.load();
       renderDifficulty(s);
+      renderOptions(s);
       renderModeCards(s);
     }
   };

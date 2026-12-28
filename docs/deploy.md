@@ -368,8 +368,8 @@ perl -pi -e 's/\?v=9/?v=10/g' index.html
 
 上线前在本地跑一遍，四条都要过：
 
-- [ ] `node tests/run.js` → **PASS 122 / FAIL 0**
-- [ ] `node tests/dom-smoke.js` → **PASS 58 / FAIL 0**（需要本机有 Chrome/Edge；无浏览器会打印"跳过"并以 0 退出）
+- [ ] `node tests/run.js` → **PASS 142 / FAIL 0**
+- [ ] `node tests/dom-smoke.js` → **PASS 67 / FAIL 0**（需要本机有 Chrome/Edge；无浏览器会打印"跳过"并以 0 退出）
 - [ ] 已 bump 版本号并使 `index.html` 里所有 `?v=` 一致
 - [ ] 打开部署后的 URL：控制台**零红色报错**、四个模式各进一次、家长说明页能打开、刷新后星级还在
 

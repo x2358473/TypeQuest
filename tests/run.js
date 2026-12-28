@@ -37,7 +37,7 @@ function loadFile(rel) {
   const code = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   vm.runInContext(code, sandbox, { filename: rel });
 }
-['js/storage.js', 'js/achievements.js', 'js/engine.js', 'js/words.js'].forEach(loadFile);
+['js/storage.js', 'js/options.js', 'js/achievements.js', 'js/engine.js', 'js/words.js'].forEach(loadFile);
 
 const TQ = sandbox.window.TQ;
 
@@ -320,6 +320,50 @@ async function runPauseTests() {
   eq(s.state.correct, 1, '恢复后 record 正常工作');
   ok(s.finish(true) !== null, '暂停恢复后可正常 finish');
 }
+
+/* ============ 游戏选项（options.js · FIX-026） ============ */
+(function () {
+  const O = TQ.options;
+
+  eq(O.PACES.length, 3, '节奏 3 档（慢/标准/快）');
+  eq(O.LENGTHS.length, 4, '每局时长 4 档（短/标准/长/超长）');
+
+  const p0 = O.pace('nope');
+  eq(p0.id, 'normal', '未知节奏回落到 normal');
+  const l0 = O.length('nope');
+  eq(l0.id, 'normal', '未知每局时长回落到 normal');
+
+  const opt = O.fromSave({ settings: { pace: 'slow', length: 'long' } });
+  eq(opt.pace.speed, 0.7, '慢节奏速度 0.7×');
+  eq(opt.pace.interval, 1.4, '慢节奏生成间隔 1.4×');
+  eq(opt.length.scale, 2, '长时长目标量 2×');
+
+  const def = O.fromSave({});
+  eq(def.pace.id, 'normal', '缺 settings 时节奏取默认');
+  eq(def.length.id, 'normal', '缺 settings 时时长取默认');
+
+  const base = { interval: 1300, speed: 34, target: 20 };
+  const slowLong = O.applyToConfig(base, { settings: { pace: 'slow', length: 'long' } });
+  eq(slowLong.target, 40, '长时长：target 20 → 40');
+  eq(slowLong.speed, 34 * 0.7, '慢节奏：speed ×0.7');
+  eq(slowLong.interval, 1820, '慢节奏：interval 1300 → 1820（取整）');
+  eq(base.target, 20, 'applyToConfig 不修改原始 CFG 常量');
+
+  const fastShort = O.applyToConfig(base, { settings: { pace: 'fast', length: 'short' } });
+  eq(fastShort.target, 10, '短时长：target 20 → 10');
+  eq(fastShort.interval, 1040, '快节奏：interval 1300 → 1040');
+
+  const race = O.applyToConfig({ count: 20 }, { settings: { length: 'long' } });
+  eq(race.count, 40, 'race 的 count 同样按时长缩放');
+  eq(race.speed, undefined, 'race 配置无 speed 时不凭空添加');
+
+  const tiny = O.applyToConfig({ target: 1 }, { settings: { length: 'short' } });
+  eq(tiny.target, 1, '目标量至少为 1（1 × 0.5 取整不会变成 0）');
+
+  const stored = TQ.storage.load();
+  eq(stored.settings.pace, 'normal', '默认存档含 settings.pace');
+  eq(stored.settings.length, 'normal', '默认存档含 settings.length');
+})();
 
 /* ============ 结果汇总 ============ */
 function summarize() {

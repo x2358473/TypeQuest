@@ -151,7 +151,10 @@
 
     var save = window.TQ.storage.load();
     level = save.difficulty;
-    cfg = CFG[level] || CFG[1];
+    // 每局时长设置会放大/缩小本局文字量（count），FIX-026
+    cfg = window.TQ.options
+      ? window.TQ.options.applyToConfig(CFG[level] || CFG[1], save)
+      : (CFG[level] || CFG[1]);
 
     typed = 0;
     raceText = makeText(level);
@@ -327,7 +330,9 @@
    * 现在兔子到达时间 = 文本长度 ÷ (目标 WPM × PACE_RATIO)，各难度手感一致。
    */
   function paceStep(totalChars, lv) {
-    var targetWpm = ((window.TQ.engine.WPM_TARGET[lv] || 10) * PACE_RATIO);
+    // 节奏设置同样作用于兔子：慢 → 兔子更慢（更宽容），快 → 更凶（FIX-026）
+    var paceSpeed = (cfg && cfg._pace && cfg._pace.speed) || 1;
+    var targetWpm = ((window.TQ.engine.WPM_TARGET[lv] || 10) * PACE_RATIO * paceSpeed);
     var budgetSec = Math.max(12, (totalChars / 5) / targetWpm * 60);
     var perSec = (1000 / TICK_MS) * DUTY;          // 平均每秒推进的百分比
     return Math.max(0.22, Math.min(0.8, 100 / (perSec * budgetSec)));

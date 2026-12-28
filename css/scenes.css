@@ -183,6 +183,38 @@
   gap: 10px;
 }
 
+/* ---------- 游戏设置面板（难度 / 节奏 / 每局时长，FIX-026） ---------- */
+.settings-panel {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .52));
+  border: 1.5px solid rgba(100, 116, 139, .16);
+  border-radius: var(--radius-md);
+}
+
+.settings-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.settings-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--c-ink);
+}
+
+.settings-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-ink-soft);
+}
+
 .difficulty-bar {
   display: flex;
   align-items: center;
@@ -207,7 +239,8 @@
   flex-wrap: wrap;
 }
 
-.difficulty-btn {
+.difficulty-btn,
+.option-btn {
   font-family: inherit;
   border: 2px solid rgba(100, 116, 139, .2);
   background: #F8FAFC;
@@ -220,12 +253,14 @@
   transition: all .18s ease;
   white-space: nowrap;
 }
-.difficulty-btn:hover {
+.difficulty-btn:hover,
+.option-btn:hover {
   border-color: var(--c-primary);
   color: var(--c-primary-deep);
   transform: translateY(-1px);
 }
-.difficulty-btn.is-active {
+.difficulty-btn.is-active,
+.option-btn.is-active {
   background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
   border-color: var(--c-primary-deep);
   color: #fff;

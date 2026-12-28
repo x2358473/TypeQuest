@@ -68,8 +68,8 @@ cd TypeQuest
 ## 🧪 测试与验收
 
 ```bash
-node tests/run.js        # 单元测试：PASS 122 / FAIL 0（词库 / 计分 / 关卡 / 存档 / 成就 / 暂停计时）
-node tests/dom-smoke.js  # DOM 冒烟：PASS 58 / FAIL 0（headless Chrome，自动探测，无浏览器则跳过）
+node tests/run.js        # 单元测试：PASS 142 / FAIL 0（词库 / 计分 / 关卡 / 存档 / 成就 / 暂停计时 / 游戏选项）
+node tests/dom-smoke.js  # DOM 冒烟：PASS 67 / FAIL 0（headless Chrome，自动探测，无浏览器则跳过）
 ```
 
 `dom-smoke.js` 不依赖任何 npm 包：用 Node 内置 `WebSocket` 直接讲 Chrome DevTools Protocol，

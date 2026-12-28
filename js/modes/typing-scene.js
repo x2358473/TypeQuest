@@ -205,7 +205,10 @@
 
       var save = window.TQ.storage.load();
       st.level = save.difficulty;
-      st.cfg = spec.config[st.level] || spec.config[1];
+      // 节奏（速度/生成间隔）与每局时长（目标量）来自主菜单「游戏设置」—— FIX-026
+      st.cfg = window.TQ.options
+        ? window.TQ.options.applyToConfig(spec.config[st.level] || spec.config[1], save)
+        : (spec.config[st.level] || spec.config[1]);
 
       st.lives = spec.maxLives || 5;
       st.cleared = 0;

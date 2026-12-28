@@ -68,8 +68,8 @@ cd TypeQuest
 ## 🧪 Tests & Acceptance
 
 ```bash
-node tests/run.js        # unit tests: PASS 122 / FAIL 0 (words / scoring / levels / storage / achievements)
-node tests/dom-smoke.js  # DOM smoke: PASS 58 / FAIL 0 (headless Chrome via CDP, auto-detected, skips if absent)
+node tests/run.js        # unit tests: PASS 142 / FAIL 0 (words / scoring / levels / storage / achievements / game options)
+node tests/dom-smoke.js  # DOM smoke: PASS 67 / FAIL 0 (headless Chrome via CDP, auto-detected, skips if absent)
 ```
 
 `dom-smoke.js` needs no npm packages: it speaks the Chrome DevTools Protocol over Node's built-in `WebSocket`,

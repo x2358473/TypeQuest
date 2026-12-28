@@ -59,6 +59,8 @@
 | FIX-023 | P2 | HTTP 部署后控制台一条 `favicon.ico` 404 | `index.html` | 已完成 | V-24 |
 | FIX-024 | P2 | 部署文档缺「NAS + 已有 Docker Nginx」这条最常见的自建路径 | `docs/deploy.md` | 已完成 | V-25 |
 | FIX-025 | P2 | 改用自有子域名后：家长页链接仍写死旧公网地址；文档缺「根路径」nginx 变体 | `docs/parent-guide.html`、`docs/deploy.md` | 已完成 | V-26 |
+| FIX-026 | P1 | 设置入口藏得太深、且没有节奏/每局时长两项可调 | `js/options.js`（新）、`js/app.js`、`js/storage.js`、`js/modes/*.js`、`index.html`、`css/scenes.css` | 已完成 | V-27 |
+| FIX-027 | P2 | DOM 冒烟两组断言存在帧间竞态，偶发失败 | `tests/dom-smoke.js` | 已完成 | V-28 |
 
 ---
 
@@ -345,6 +347,43 @@
 - **验证**：V-26（全仓绝对路径/CSS `url()`/`fetch` 均为 0 条；浏览器打开家长页 CTA 指向 `../index.html` 且点击后落到首页；两层测试全绿）。
 - **回滚**：两处链接改回 GitHub Pages 绝对地址；删该变体小节。
 
+### FIX-026（P1）没有难度/时间设置：入口太深，且缺「节奏」「每局时长」
+
+- **状态**：已完成（2026-12-13，批次 6）
+- **背景**：家长反馈「没有难度设置」「每次的时间太短」「不能设置」。
+- **根因**：
+  1. 「练习难度」栏挂在 `<footer>` 最底部（`.menu-footer`），813px 视口下在首屏之外，且文案写成「练习难度」；用户根本没看到它 → 体感「没有难度设置」。
+  2. 全局只有难度一个旋钮。**节奏**（实体速度、生成间隔）写死在每个模式的 `CFG` 里（气球 L1 speed 34 px/s、L3 26 px/s……），低龄孩子来不及打 → 「每次的时间太短」。
+  3. **每局时长**同样写死：目标量 `target`/`count` 是常量（气球 L1 = 20 个，约 30 秒一局），想多练只能反复开新局 → 「不能设置」。
+- **改动**：
+  - 新增 `js/options.js`（纯逻辑、可单测）：
+    - `PACES` 慢/标准/快，`speed` 0.7 / 1 / 1.35，`interval` 1.4 / 1 / 0.8（同时作用于移动速度与生成间隔）；
+    - `LENGTHS` 短/标准/长/超长，`scale` 0.5 / 1 / 2 / 4，作用于目标量；
+    - `applyToConfig(base, save)` 返回**新对象**（不改 CFG 常量）：`target`/`count` 乘 scale（至少 1），`speed` 乘 pace.speed，`interval` 乘 pace.interval；非法/缺失值回落默认（标准）。
+  - `js/storage.js`：`settings` 增加 `pace: 'normal'`、`length: 'normal'`；`mergeDefaults` 用 `Object.assign` 合并，旧存档自动补齐。
+  - `index.html`：`#difficulty-bar` 从 footer 移到主菜单内的新 `#settings-panel`（模式卡片下方、`</main>` 之后），新增「节奏」「每局时长」两行；脚本按序引入 `js/options.js`；资源版本号统一 `?v=10`。
+  - `css/scenes.css`：`.settings-panel` / `.settings-head` 样式；`.option-btn` 与 `.difficulty-btn` 共用按钮外观。
+  - `js/app.js`：`renderOptionRow()` / `renderOptions()` 渲染节奏与每局时长按钮，点击即 `setSetting()` 落盘 + 重绘 + toast；`init()` 与 `refreshMenu()` 都会重绘。
+  - `js/modes/typing-scene.js`（打气球/小怪兽）、`js/modes/pet.js`：`newGame()` 用 `options.applyToConfig(CFG[level], save)` 取代直取 `CFG[level]`。
+  - `js/modes/race.js`：`count` 同样随每局时长缩放；兔子配速的 `targetWpm` 再乘 `pace.speed`（慢 → 兔子更慢更好赢）。
+- **影响面**：四个模式全部生效。**默认（标准×标准）下所有数值与改动前逐字节一致**，不影响既有星级标定与 FIX-013 的配速公式。
+- **验证**：V-27（单测 20 条 + DOM 冒烟 9 条 + 独立脚本实测慢节奏位移比 0.675≈0.7）。
+- **回滚**：删除 `js/options.js`；`index.html` 恢复 footer 版难度栏并去掉 `options.js` 引用、版本号改回 `?v=9`；删 `app.js` 的 `renderOptions` 相关；三处 `applyToConfig` 改回 `CFG[level] || CFG[1]`；`storage.js` 去掉两个默认键；`scenes.css` 删 `.settings-panel` 段。
+
+### FIX-027（P2）DOM 冒烟两组断言存在帧间竞态，偶发失败
+
+- **状态**：已完成（批次 6）
+- **背景**：批次 6 首次跑 `node tests/dom-smoke.js` 时，第 11 组「按 A 的待打字符接回半成品」失败 1 次（复跑通过）；随后连跑又出现第 4 组「隐藏期间气球完全不移动、无新增」偶发失败 1 次。
+- **根因**：断言把「读 DOM 状态」「派发按键/切后台」拆成两次 CDP `Runtime.evaluate`，中间会插入真实的 rAF 帧：
+  - 第 11 组：读取时最靠下的 A 可能被速度更快的后进气球超过，按 A 的待打字符就命中了别人；
+  - 第 4 组：`before` 快照之后、`notifyVisibility(true)` 之前又推进了一帧 → `frozen !== before`。
+- **改动**（`tests/dom-smoke.js`）：
+  - 第 11 组：把「读取→选 A/B→连按 3 键→三次快照」放进**同一个 evaluate 内同步执行**（无 rAF 插入）。
+  - 第 4 组：把「采样」与「`notifyVisibility(true)`」放进同一个 evaluate 同步完成。
+- **影响面**：只改测试代码，不改运行时代码。
+- **验证**：V-28（连跑 3 次 `dom-smoke` 均 `PASS 67 / FAIL 0`）。
+- **回滚**：恢复这两组为原来的两次 `evaluate` 写法（会重新引入偶发失败）。
+
 ---
 
 ## 4. 验证记录
@@ -381,8 +420,10 @@
 | V-24 | 12-13 21:06 | FIX-023 修复后重启服务器清空日志再导航：请求清单无 `favicon.ico`、`404` 计数 **0**；`link[rel=icon]` 存在且 `href` 以 `data:image/svg+xml` 开头；两层回归 | **通过**：`run.js PASS 122 / FAIL 0`、`dom-smoke PASS 58 / FAIL 0` |
 | V-25 | 12-13 21:09 | **子目录部署**实测（模拟 NAS 的 `html/typequest/`）：把父目录 `/Volumes/Data/Gitea` 当站点根起 `python3 -m http.server 8124`，以 `/TypeQuest/` 访问 —— `GET /TypeQuest/` → `200 text/html`、`css/base.css?v=9` → `200 text/css`、`js/modes/typing-scene.js?v=9` → `200 text/javascript`、`docs/parent-guide.html` → `200 text/html`；浏览器：4 张卡片、`.mode-card` 计算样式 `borderRadius` 非 0（CSS 真的生效）、进入打气球点开始 → 6 只气球、`#balloon-kb .kb-target` = 1、进度 `0/20`、5 颗心 | **通过**：证明全站相对路径在子目录下无需改任何文件；日志无 404 |
 | V-26 | 12-13 21:14 | 根路径（子域名）部署适配核查：① `grep -rn 'href="/\|src="/\|url(/'` 全仓 **0 条**；② CSS 里 `url(` 除 `data:` 外 **0 条**；③ `js/` 里 `fetch(` / `XMLHttpRequest` / `import(` / `require(` **0 条** ④ 浏览器打开 `http://127.0.0.1:8123/docs/parent-guide.html`，CTA 的 `href` = `../index.html`，点击后落到 `/index.html` 且标题正确 ⑤ 两层回归 | **通过**：`run.js PASS 122 / FAIL 0`、`dom-smoke PASS 58 / FAIL 0`；结论「根路径与子目录都不需要改任何文件」有实测依据 |
+| V-27 | 12-28 20:45 | FIX-026 游戏设置：① `node tests/run.js` 新增 20 条 options 单测（默认回落、applyToConfig 缩放不改原常量、target 至少 1、race count 缩放）② `node tests/dom-smoke.js` 新增第 12 组 9 条（面板存在、节奏 3 档/时长 4 档渲染、点「慢」「长」落盘并高亮、L1 目标 20→40、进度 `/40`、切回「标准」恢复）③ 独立脚本同页测速：慢节奏 900ms 位移 22.9px vs 标准 33.9px，比值 0.675（期望 0.70，含 0.9–1.15 随机速度抖动）④ 截图核对 1280×813 首屏可完整看到设置面板 | **通过**：`run.js PASS 142 / FAIL 0`、`dom-smoke PASS 67 / FAIL 0` |
+| V-28 | 12-28 20:49 | FIX-027 测试竞态修复后连跑 3 次 `node tests/dom-smoke.js` | **通过**：三次均 `PASS 67 / FAIL 0`；单测 `PASS 142 / FAIL 0` |
 
-**结论**：五个批次全部验证通过——批次 1（FIX-001～006）、批次 2（FIX-007/008/010/011/013/015/020 + 019/021）、批次 3（FIX-018/016/014/017 + 019）、批次 4（FIX-009/012 + 019）、批次 5（FIX-022/023/024/025，交付与部署）。每批都可独立发布，§1 的 25 条已全部落地。
+**结论**：五个批次全部验证通过——批次 1（FIX-001～006）、批次 2（FIX-007/008/010/011/013/015/020 + 019/021）、批次 3（FIX-018/016/014/017 + 019）、批次 4（FIX-009/012 + 019）、批次 5（FIX-022/023/024/025，交付与部署）、批次 6（FIX-026 游戏设置 / FIX-027 测试竞态）。每批都可独立发布，§1 的 27 条已全部落地。
 
 ---
 
@@ -395,8 +436,9 @@
 | 批次 3 | FIX-018 / 016 / 014 / 017 + 019 | ✅ 已完成（先建回归网，再动小结构） |
 | 批次 4 | FIX-009（`TypingScene` 抽取）→ FIX-012（换目标保进度）+ 019 | ✅ 已完成（先抽共性再改行为，改完两层测试全绿） |
 | 批次 5 | FIX-022（部署说明）/ 023（`favicon` 404）/ 024（NAS + Docker Nginx）/ 025（根路径适配） | ✅ 已完成（按文档实测根目录与子目录两种托管后再收口） |
+| 批次 6 | FIX-026（设置面板：难度 / 节奏 / 每局时长）/ FIX-027（测试竞态） | ✅ 已完成（20 条单测 + 9 条 DOM 断言 + 独立测速） |
 
-> **待修项清零**：§1 的 25 条已全部落地（19 条批次 1–3 + 2 条批次 4 + 4 条批次 5）。
+> **待修项清零**：§1 的 27 条已全部落地（19 条批次 1–3 + 2 条批次 4 + 4 条批次 5 + 2 条批次 6）。
 
 ---
 
@@ -464,8 +506,31 @@
 | 21:09 | FIX-024：子目录部署实测（`/TypeQuest/` 子路径，四类资源 200 + 可玩） | — |
 | 21:11 | FIX-024：`docs/deploy.md` 增补 §2.F（NAS + Docker Nginx，含三条路线与容器内权限） | `docs/deploy.md` |
 | 21:13 | FIX-025：家长页两处链接改相对路径 + 文档增「子域名根路径」nginx 变体 | `docs/parent-guide.html`、`docs/deploy.md` |
+| 20:40 | FIX-026：新增 `options.js`（节奏 3 档 / 每局时长 4 档，纯逻辑） | `js/options.js` |
+| 20:41 | FIX-026：设置面板上移到主菜单可见处，新增节奏/时长两行；storage 默认值与 `applyToConfig` 接入四个模式 | `index.html`、`css/scenes.css`、`js/app.js`、`js/storage.js`、`js/modes/*.js` |
+| 20:44 | FIX-026：`?v=10`；单测 20 条 + 冒烟第 12 组 9 条 | `index.html`、`tests/run.js`、`tests/dom-smoke.js` |
+| 20:47 | FIX-027：第 11 组改为同帧同步派发；第 4 组采样与暂停合并 | `tests/dom-smoke.js` |
+| 20:49 | 文档数字同步为 142 / 67 | `README.md`、`README_EN.md`、`docs/deploy.md`、`tests/manual-checklist.md`、`tests/browser-compat.md` |
 
 ### 建议提交信息
+
+批次 6：
+
+```
+feat: 主菜单新增游戏设置面板（难度 / 节奏 / 每局时长），四模式通用（批次6）
+
+- js/options.js: 新增纯逻辑选项层——节奏 慢0.7×/标准/快1.35×（速度与生成间隔）、
+  每局时长 短0.5×/标准/长2×/超长4×（目标量），applyToConfig 不改原 CFG 常量（FIX-026）
+- index.html/css: 难度栏从 footer 底部移到主菜单内 #settings-panel，新增节奏与
+  每局时长两行；资源版本号 ?v=10
+- app.js: 渲染节奏/时长按钮，点击即落盘（settings.pace / settings.length）
+- typing-scene / pet / race: 应用 options；race 兔子配速随节奏缩放
+- storage.js: settings 增加 pace / length 默认值，旧存档自动兼容
+- tests: options 单测 20 条 + DOM 冒烟第 12 组 9 条（142 / 67）
+- tests/dom-smoke.js: 第 4、11 组消除帧间竞态，连续三次全绿（FIX-027）
+
+详见 FIXLOG.md（验证记录 V-27～V-28）
+```
 
 批次 5：
 

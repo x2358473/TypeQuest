@@ -127,7 +127,10 @@
 
     var save = window.TQ.storage.load();
     level = save.difficulty;
-    cfg = CFG[level] || CFG[1];
+    // 每局时长设置会放大/缩小目标量（目标数），FIX-026
+    cfg = window.TQ.options
+      ? window.TQ.options.applyToConfig(CFG[level] || CFG[1], save)
+      : (CFG[level] || CFG[1]);
 
     fed = 0;
     typed = 0;

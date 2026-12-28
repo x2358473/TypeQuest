@@ -1,6 +1,6 @@
 # 手动验收清单 — 键指如飞 TypeQuest
 
-对照 `docs/requirements.md` §9 验收标准。自动化测试见 `tests/run.js`（当前：122 项断言全部通过）。
+对照 `docs/requirements.md` §9 验收标准。自动化测试见 `tests/run.js`（当前：142 项断言全部通过）。
 审查后的修复记录见 [`FIXLOG.md`](../FIXLOG.md)。
 
 > 本清单供家长/评审手动走查；带 ✓ 的条目已由自动化或 Chromium 实测覆盖，带 `[ ]` 的需人工在对应浏览器确认一次。
@@ -39,6 +39,7 @@
 - [x] **喂养小宠物**：整词打对才能喂食，宠物从蛋进化到成兽（6 阶段）
 - [x] **龟兔赛跑**：句子流打字，兔子冲刺/睡觉，打错字绊倒减速
 - [x] 每模式 × 每难度（L1–L5）独立计星 0–3；结算页星级与当前难度一致
+- [x] 主菜单「游戏设置」面板：难度 L1–L5、节奏（慢/标准/快）、每局时长（短/标准/长/超长）均可点击、落盘、对四个模式生效（FIX-026）
 - [x] 打气球/小怪兽换目标时**保留已打进度**：打到一半按别的目标的字符会切过去，回来按它剩下的字符即可接上（`FIXLOG.md` FIX-012，`tests/dom-smoke.js` 第 11 组）
 - **自动验证**：`engine.starFor` 与 `WPM_TARGET` 各难度映射已由单测覆盖；四模式 Chromium 通关/失败路径均实测
 
@@ -64,7 +65,7 @@
 
 ## 标准 6：单元测试通过 ✓（自动化）
 
-- [x] `node tests/run.js` → **PASS 122 / FAIL 0**
+- [x] `node tests/run.js` → **PASS 142 / FAIL 0**
 - 覆盖：词库（stream 各级别格式与合法性、无连续重复、无重复词、levelInfo、phrases）/ 计分（computeWPM、computeAccuracy、missCount、starFor、Session record+finish 行为、连击加成）/ 关卡配置（WPM_TARGET 映射、难度 clamp）/ 会话暂停（pause/resume 冻结 elapsed、暂停期间忽略击键）/ 存档（星级只升不降、统计累计、wpmHistory）/ 成就（evaluate 解锁逻辑）
 
 ---

@@ -6,14 +6,14 @@
   <title>键指如飞 TypeQuest — 小朋友打字冒险</title>
   <!-- 内联 SVG 图标：不新增文件、不产生 favicon.ico 请求（FIX-023） -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231E293B'/%3E%3Ccircle%20cx='16'%20cy='13'%20r='7'%20fill='%23FF6B6B'/%3E%3Cpath%20d='M16%2020v4'%20stroke='%23E2E8F0'%20stroke-width='1.6'/%3E%3Crect%20x='7'%20y='24'%20width='18'%20height='5'%20rx='2.5'%20fill='%234DABF7'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/base.css?v=9">
-  <link rel="stylesheet" href="css/scenes.css?v=9">
-  <link rel="stylesheet" href="css/keyboard.css?v=9">
-  <link rel="stylesheet" href="css/game.css?v=9">
-  <link rel="stylesheet" href="css/monster.css?v=9">
-  <link rel="stylesheet" href="css/pet.css?v=9">
-  <link rel="stylesheet" href="css/race.css?v=9">
-  <link rel="stylesheet" href="css/parent.css?v=9">
+  <link rel="stylesheet" href="css/base.css?v=10">
+  <link rel="stylesheet" href="css/scenes.css?v=10">
+  <link rel="stylesheet" href="css/keyboard.css?v=10">
+  <link rel="stylesheet" href="css/game.css?v=10">
+  <link rel="stylesheet" href="css/monster.css?v=10">
+  <link rel="stylesheet" href="css/pet.css?v=10">
+  <link rel="stylesheet" href="css/race.css?v=10">
+  <link rel="stylesheet" href="css/parent.css?v=10">
 </head>
 <body>
   <div id="app">
@@ -59,14 +59,35 @@
         </div>
       </main>
 
-      <footer class="menu-footer">
+      <section class="settings-panel" id="settings-panel" aria-label="游戏设置">
+        <div class="settings-head">
+          <h2 class="settings-title">⚙️ 游戏设置</h2>
+          <span class="settings-sub">改动立刻保存 · 四个模式通用</span>
+        </div>
         <div class="difficulty-bar" id="difficulty-bar">
-          <span class="difficulty-label">练习难度</span>
+          <span class="difficulty-label">难度</span>
           <div class="difficulty-options" id="difficulty-options">
             <!-- 难度按钮由 js/app.js 渲染 -->
           </div>
           <span class="difficulty-hint" id="difficulty-hint"></span>
         </div>
+        <div class="difficulty-bar" id="pace-bar">
+          <span class="difficulty-label">节奏</span>
+          <div class="difficulty-options" id="pace-options">
+            <!-- 节奏按钮由 js/app.js 渲染 -->
+          </div>
+          <span class="difficulty-hint" id="pace-hint"></span>
+        </div>
+        <div class="difficulty-bar" id="length-bar">
+          <span class="difficulty-label">每局时长</span>
+          <div class="difficulty-options" id="length-options">
+            <!-- 每局时长按钮由 js/app.js 渲染 -->
+          </div>
+          <span class="difficulty-hint" id="length-hint"></span>
+        </div>
+      </section>
+
+      <footer class="menu-footer">
         <p class="menu-tip">提示：把手指轻轻放在键盘上，跟着屏幕里的小键盘练习，你也能键指如飞！</p>
       </footer>
     </section>
@@ -404,21 +425,22 @@
     <div id="confetti-layer"></div>
   </div>
 
-  <script src="js/storage.js?v=9"></script>
-  <script src="js/words.js?v=9"></script>
-  <script src="js/audio.js?v=9"></script>
-  <script src="js/keyboard.js?v=9"></script>
-  <script src="js/engine.js?v=9"></script>
-  <script src="js/achievements.js?v=9"></script>
-  <script src="js/confetti.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/practice.js?v=9"></script>
-  <script src="js/result.js?v=9"></script>
-  <script src="js/modes/typing-scene.js?v=9"></script>
-  <script src="js/modes/balloon.js?v=9"></script>
-  <script src="js/modes/monster.js?v=9"></script>
-  <script src="js/modes/pet.js?v=9"></script>
-  <script src="js/modes/race.js?v=9"></script>
-  <script src="js/parent.js?v=9"></script>
+  <script src="js/storage.js?v=10"></script>
+  <script src="js/options.js?v=10"></script>
+  <script src="js/words.js?v=10"></script>
+  <script src="js/audio.js?v=10"></script>
+  <script src="js/keyboard.js?v=10"></script>
+  <script src="js/engine.js?v=10"></script>
+  <script src="js/achievements.js?v=10"></script>
+  <script src="js/confetti.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
+  <script src="js/practice.js?v=10"></script>
+  <script src="js/result.js?v=10"></script>
+  <script src="js/modes/typing-scene.js?v=10"></script>
+  <script src="js/modes/balloon.js?v=10"></script>
+  <script src="js/modes/monster.js?v=10"></script>
+  <script src="js/modes/pet.js?v=10"></script>
+  <script src="js/modes/race.js?v=10"></script>
+  <script src="js/parent.js?v=10"></script>
 </body>
 </html>

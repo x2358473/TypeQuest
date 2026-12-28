@@ -44,7 +44,9 @@
       achievements: [],                    // 成就 ID 列表（迭代 7）
       settings: {
         soundOn: true,                     // 音效开关（迭代 2）
-        coachOn: true                      // 指法教练提示开关
+        coachOn: true,                     // 指法教练提示开关
+        pace: 'normal',                    // 节奏：slow / normal / fast（FIX-026）
+        length: 'normal'                   // 每局时长：short / normal / long / xl（FIX-026）
       }
     };
   }
